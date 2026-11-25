@@ -105,7 +105,7 @@ function text(tree) {
 const buttons = (tree) => nodes(tree, (node) => node.type === "button");
 const spinners = (tree) => nodes(tree, (node) => node.props?.["data-spinner"]);
 const busy = (tree) => nodes(tree, (node) => node.props?.["aria-busy"] === true);
-const linksToNote = (tree) => nodes(tree, (node) => node.type === "a" && node.props?.href === "#wall");
+const linksToWall = (tree) => nodes(tree, (node) => node.type === "a" && node.props?.href === "#wall");
 function eventWindow() {
   const listeners = new Map();
   return {
@@ -174,6 +174,7 @@ function studioHarness(response) {
 }
 
 test("note generation stays visibly pending until the server confirms publication", async () => {
+  const published = { title: "An afternoon in the city", caption: "The saved liner note." };
   for (const ok of [true, false]) {
     const response = deferred();
     const app = studioHarness(response);
@@ -186,14 +187,19 @@ test("note generation stays visibly pending until the server confirms publicatio
     assert.equal(nodes(waiting, (node) => node.type === "fieldset")[0].props.disabled, true);
     assert.ok(busy(waiting).length && spinners(waiting).length);
     assert.match(text(waiting), /Making your note|Recording your B-side/);
-    assert.equal(linksToNote(waiting).length, 0, "an unfinished request must not announce a published note");
-    response.resolve({ ok, message: ok ? "Your note is live." : "The note could not be published." });
+    assert.equal(linksToWall(waiting).length, 0);
+    assert.doesNotMatch(text(waiting), /The saved liner note/);
+    response.resolve(ok
+      ? { ok: true, message: "Your note is live.", note: published }
+      : { ok: false, message: "The note could not be published." });
     await Promise.all(app.tasks);
     const complete = app.render(props);
     assert.equal(nodes(complete, (node) => node.type === "fieldset")[0].props.disabled, false);
     assert.equal(spinners(complete).length, 0);
     assert.match(text(complete), ok ? /Your note is live/ : /could not be published/);
-    assert.equal(linksToNote(complete).length, ok ? 1 : 0);
+    assert.equal(linksToWall(complete).length, ok ? 1 : 0);
+    if (ok) assert.match(text(complete), /An afternoon in the city.*The saved liner note/);
+    else assert.doesNotMatch(text(complete), /The saved liner note/);
     assert.deepEqual(app.calls, ok ? ["refresh"] : []);
     assert.equal(nodes(complete, (node) => node.type === "textarea")[0].props.value, ok ? "" : "An afternoon walk");
   }
@@ -328,4 +334,29 @@ test("community refresh preserves rendered notes and ignores a stale request aft
   assert.equal(busy(tree).length, 0);
   assert.equal(spinners(tree).length, 0);
   assert.equal(nodes(tree, (node) => node.props?.note?.id === note.id).length, 1);
+});
+
+test("a failed browser refresh leaves existing notes visible and retry updates the vote totals", async () => {
+  const first = deferred(), retry = deferred();
+  const responses = [first, retry];
+  const app = wallHarness(first, {
+    "@/lib/music/browser-feed": { getBrowserFeed: () => responses.shift().promise },
+  });
+  const props = { notes: [note], signedIn: true, issue: null };
+  const cards = (tree) => nodes(tree, (node) => node.props?.note?.id === note.id);
+  app.render(props);
+  first.resolve({ notes: [], signedIn: false, issue: "The wall is temporarily unavailable." });
+  await tick();
+  const failed = app.render(props);
+  assert.equal(cards(failed)[0].props.signedIn, true);
+  assert.match(text(failed), /Showing the last loaded notes and vote totals/);
+  buttons(failed).find((button) => text(button) === "Retry refresh").props.onClick();
+  const pending = app.render(props);
+  assert.equal(cards(pending).length, 1);
+  assert.ok(busy(pending).length);
+  retry.resolve({ notes: [{ ...note, upvotes: 4 }], signedIn: true, issue: null });
+  await tick();
+  const recovered = app.render(props);
+  assert.equal(cards(recovered)[0].props.note.upvotes, 4);
+  assert.doesNotMatch(text(recovered), /Retry refresh|last loaded notes/);
 });

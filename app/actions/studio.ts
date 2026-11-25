@@ -4,10 +4,13 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { buildPrompt, type GenerationInput } from "@/lib/music/prompt";
+import { buildPrompt, type GenerationInput, type MixtapeNote } from "@/lib/music/prompt";
 import { generateNote } from "@/lib/music/gemini";
 
 export type ActionResult = { ok: boolean; message: string };
+type PublishResult =
+  | { ok: false; message: string }
+  | { ok: true; message: string; note: MixtapeNote };
 
 function dailyLimitMessage() {
   const reset = new Date();
@@ -25,7 +28,7 @@ function dailyLimitMessage() {
 
 export async function publishNote(
   input: GenerationInput,
-): Promise<ActionResult> {
+): Promise<PublishResult> {
   if (!isSupabaseConfigured())
     return { ok: false, message: "The studio is not connected yet." };
   let reservedId: string | undefined;
@@ -79,8 +82,8 @@ export async function publishNote(
     revalidatePath("/");
     return {
       ok: true,
-      message:
-        "Your mixtape note is on the community wall. Let the votes roll in.",
+      message: "Your mixtape note was published.",
+      note: { title: note.title, caption: note.caption },
     };
   } catch (error) {
     if (reservedId) {

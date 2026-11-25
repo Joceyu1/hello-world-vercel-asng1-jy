@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { artists, popGroupArtistIds } from "@/lib/music/artists";
-import { moods, scenes } from "@/lib/music/prompt";
+import { moods, scenes, type MixtapeNote } from "@/lib/music/prompt";
 import { publishNote } from "@/app/actions/studio";
 import { NoteSkeletons, Spinner } from "@/app/components/feedback";
 export default function Studio({ signedIn, popGroupsReady }: { signedIn: boolean; popGroupsReady: boolean }) {
@@ -13,20 +13,20 @@ export default function Studio({ signedIn, popGroupsReady }: { signedIn: boolean
   const [scene, setScene] = useState<string>(scenes[0]);
   const [idea, setIdea] = useState("");
   const [message, setMessage] = useState("");
-  const [success, setSuccess] = useState(false);
+  const [publishedNote, setPublishedNote] = useState<MixtapeNote | null>(null);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!signedIn || pending) return;
     setMessage("");
-    setSuccess(false);
+    setPublishedNote(null);
     startTransition(async () => {
       try {
         const result = await publishNote({ artistId, mood, scene, idea });
         setMessage(result.message);
-        setSuccess(result.ok);
         if (result.ok) {
+          setPublishedNote(result.note);
           setIdea("");
           router.refresh();
         }
@@ -155,23 +155,26 @@ export default function Studio({ signedIn, popGroupsReady }: { signedIn: boolean
           UTC. Published notes go straight to the community wall.
         </p>
         <p
-          className={`form-message ${pending ? "action-feedback is-pending" : success ? "action-feedback is-success success" : message ? "action-feedback is-error" : ""}`}
+          className={`form-message ${pending ? "action-feedback is-pending" : publishedNote ? "action-feedback is-success success" : message ? "action-feedback is-error" : ""}`}
           role="status"
           aria-live="polite"
           aria-atomic="true"
         >
           {pending && <Spinner />}
-          {!pending && success && <span className="feedback-check" aria-hidden="true">✓</span>}
+          {!pending && publishedNote && <span className="feedback-check" aria-hidden="true">✓</span>}
           {pending
             ? "Making your note. This can take up to a minute. Keep this page open."
             : message}
-          {!pending && success && (
-            <>
-              {" "}
-              <a href="#wall">See your note →</a>
-            </>
-          )}
         </p>
+        {!pending && publishedNote && (
+          <article className="studio-published-note">
+            <h3>{publishedNote.title}</h3>
+            <p>{publishedNote.caption}</p>
+            <a href="#wall" className="button button-outline">
+              Go to the community wall <ArrowIcon />
+            </a>
+          </article>
+        )}
         {pending && (
           <div className="studio-pending-preview" aria-hidden="true">
             <NoteSkeletons count={1} compact />

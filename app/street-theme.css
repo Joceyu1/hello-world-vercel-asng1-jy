@@ -657,6 +657,27 @@ body {
   overflow-wrap: anywhere;
 }
 
+.catalog-track-matches {
+  padding: 8px 12px 0;
+  margin-bottom: 14px;
+  border-left: 2px solid var(--street-blue);
+  background: #fffaf0;
+}
+
+.catalog-track-matches > p {
+  margin: 0 0 6px;
+  color: var(--street-blue);
+  font: 700 10px/1.7 "Space Mono", "Courier New", monospace;
+}
+
+.collection .empty-state > p {
+  margin: 0 0 14px;
+}
+
+.catalog-empty-actions {
+  justify-content: center;
+}
+
 .search-box {
   background: #f8f3e8;
   border: 1px solid #807a6a;

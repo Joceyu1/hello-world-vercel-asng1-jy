@@ -89,6 +89,28 @@
   border-color: #e89c87;
 }
 
+.studio-published-note {
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid #9fc58c;
+  background: #233322;
+  color: #ddf7c9;
+  overflow-wrap: anywhere;
+}
+
+.studio-published-note h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.studio-published-note p {
+  margin: 8px 0 16px;
+}
+
+.wall-retry {
+  margin-bottom: 16px;
+}
+
 .feedback-check {
   display: inline-flex;
   flex: 0 0 auto;

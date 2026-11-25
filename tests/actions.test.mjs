@@ -292,7 +292,9 @@ test("quota and reservation failures do not call Gemini or publish a row", async
 test("publication saves the exact AI prompt and output under the authenticated owner", async () => {
   const app = harness();
   const spoofed = { ...input, userId: other, user_id: other };
-  assert.equal((await app.publishNote(spoofed)).ok, true);
+  const result = await app.publishNote(spoofed);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.note, { title: note.title, caption: note.caption });
   const prompt = promptModule.buildPrompt(input);
   const reservation = app.calls.find((call) => call.operation === "reserve");
   assert.deepEqual(reservation.values, {

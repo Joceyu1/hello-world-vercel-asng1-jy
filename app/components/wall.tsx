@@ -116,16 +116,19 @@ export default function Wall({
   issue: string | null;
 }) {
   const [sort, setSort] = useState("Fresh drops");
+  const [refreshAttempt, setRefreshAttempt] = useState(0);
   const [browserFeed, setBrowserFeed] = useState<{
     sourceNotes: FeedNote[];
     sourceSignedIn: boolean;
     sourceIssue: string | null;
+    attempt: number;
     result: Feed;
   } | null>(null);
   const settled = browserFeed !== null &&
     browserFeed.sourceNotes === initialNotes &&
     browserFeed.sourceSignedIn === initialSignedIn &&
-    browserFeed.sourceIssue === initialIssue;
+    browserFeed.sourceIssue === initialIssue &&
+    browserFeed.attempt === refreshAttempt;
   const refreshing = !settled;
   // Keep server-rendered content available immediately, then refresh through
   // browser-visible Supabase REST/RPC calls on mount and after server actions.
@@ -136,6 +139,7 @@ export default function Wall({
         sourceNotes: initialNotes,
         sourceSignedIn: initialSignedIn,
         sourceIssue: initialIssue,
+        attempt: refreshAttempt,
         result,
       });
     }
@@ -145,10 +149,11 @@ export default function Wall({
       issue: "The community wall could not refresh. Please try again.",
     }));
     return () => { active = false; };
-  }, [initialNotes, initialSignedIn, initialIssue]);
-  const { notes, signedIn, issue } = settled && browserFeed
-    ? browserFeed.result
-    : { notes: initialNotes, signedIn: initialSignedIn, issue: initialIssue };
+  }, [initialNotes, initialSignedIn, initialIssue, refreshAttempt]);
+  const latest = settled ? browserFeed?.result : undefined;
+  const notes = latest && !latest.issue ? latest.notes : initialNotes;
+  const signedIn = latest && !latest.issue ? latest.signedIn : initialSignedIn;
+  const issue = latest?.issue;
   const sorted = [...notes].sort((a, b) =>
     sort === "Crowd favorites"
       ? b.score - a.score || b.created_at.localeCompare(a.created_at)
@@ -190,32 +195,42 @@ export default function Wall({
             <Spinner /> {notes.length ? "Refreshing community notes and votes…" : "Loading community notes…"}
           </p>
         )}
+        {issue && (
+          <p className="action-feedback is-error">
+            {notes.length
+              ? "Couldn’t refresh the wall. Showing the last loaded notes and vote totals."
+              : issue}
+          </p>
+        )}
       </div>
-      <div aria-busy={refreshing}>
-      {refreshing && !notes.length ? (
-        <NoteSkeletons />
-      ) : issue ? (
-        <div className="empty-wall">
-          <span aria-hidden="true">◎</span>
-          <h3>The next drop is on its way.</h3>
-          <p>{issue}</p>
-        </div>
-      ) : !notes.length ? (
-        <div className="empty-wall">
-          <span aria-hidden="true">◎</span>
-          <h3>Every scene starts with a first record.</h3>
-          <p>No notes yet. Create the first B-side and set the tone.</p>
-          <a href="#studio" className="button button-outline">
-            Head to the studio <ArrowIcon />
-          </a>
-        </div>
-      ) : (
-        <div className="wall-grid">
-          {sorted.map((note) => (
-            <NoteCard key={note.id} note={note} signedIn={signedIn} />
-          ))}
-        </div>
+      {issue && (
+        <button
+          type="button"
+          className="button button-outline wall-retry"
+          onClick={() => setRefreshAttempt((attempt) => attempt + 1)}
+        >
+          Retry refresh
+        </button>
       )}
+      <div aria-busy={refreshing}>
+        {notes.length > 0 ? (
+          <div className="wall-grid">
+            {sorted.map((note) => (
+              <NoteCard key={note.id} note={note} signedIn={signedIn} />
+            ))}
+          </div>
+        ) : refreshing ? (
+          <NoteSkeletons />
+        ) : !issue && (
+          <div className="empty-wall">
+            <span aria-hidden="true">◎</span>
+            <h3>Every scene starts with a first record.</h3>
+            <p>No notes yet. Create the first B-side and set the tone.</p>
+            <a href="#studio" className="button button-outline">
+              Head to the studio <ArrowIcon />
+            </a>
+          </div>
+        )}
       </div>
     </section>
   );

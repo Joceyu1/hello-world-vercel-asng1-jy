@@ -3,11 +3,12 @@ import ArrowIcon from "@/app/components/arrow-icon";
 import ArtistPortrait from "@/app/components/artist-portrait";
 import TrackLinks from "./track-links";
 import GenreTabs, { useGenre } from "./genre-tabs";
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import {
   artists,
   artistLinks,
   genreDescriptions,
+  type Artist,
 } from "@/lib/music/artists";
 
 const trackCount = artists.reduce(
@@ -15,16 +16,51 @@ const trackCount = artists.reduce(
   0,
 );
 
-export default function Catalog() {
-  const { genre } = useGenre();
-  const [search, setSearch] = useState("");
-  const filtered = artists.filter(
-    (a) =>
-      (genre === "All sounds" || a.genre === genre) &&
-      `${a.name} ${(a.aliases ?? []).join(" ")} ${a.hometown} ${a.songs.join(" ")}`
-        .toLowerCase()
-        .includes(search.trim().toLowerCase()),
+function TrackList({ artist, songs }: { artist: Artist; songs: string[] }) {
+  return (
+    <ol className="track-list">
+      {songs.map((song) => (
+        <li key={song}>
+          <span>{String(artist.songs.indexOf(song) + 1).padStart(2, "0")}</span>
+          <div className="track-details">
+            <span className="track-title">{song}</span>
+            <TrackLinks artist={artist} song={song} />
+          </div>
+        </li>
+      ))}
+    </ol>
   );
+}
+
+export default function Catalog() {
+  const { genre, setGenre } = useGenre();
+  const [search, setSearch] = useState("");
+  const searchInput = useRef<HTMLInputElement>(null);
+  const query = search.trim();
+  const term = query.toLowerCase();
+  const matches = artists.flatMap((artist) => {
+    const artistText = `${artist.name} ${(artist.aliases ?? []).join(" ")} ${artist.hometown}`.toLowerCase();
+    const catalogText = `${artistText} ${artist.songs.join(" ").toLowerCase()}`;
+    if (!catalogText.includes(term)) return [];
+    const matchingSongs = artistText.includes(term)
+      ? []
+      : artist.songs.filter((song) => song.toLowerCase().includes(term));
+    return [{ artist, matchingSongs }];
+  });
+  const filtered = matches.filter(({ artist }) =>
+    genre === "All sounds" || artist.genre === genre,
+  );
+  const hasMatchesInOtherGenres = matches.length > 0 && filtered.length === 0;
+
+  function clearSearch() {
+    setSearch("");
+    searchInput.current?.focus();
+  }
+
+  function searchAllGenres() {
+    setGenre("All sounds");
+    searchInput.current?.focus();
+  }
   return (
     <section id="collection" className="section collection">
       <div className="section-heading catalog-heading">
@@ -46,6 +82,7 @@ export default function Catalog() {
             <span className="sr-only">Search artists or songs</span>
             <span aria-hidden="true">⌕</span>
             <input
+              ref={searchInput}
               type="search"
               placeholder="Find an artist or track…"
               value={search}
@@ -71,7 +108,7 @@ export default function Catalog() {
       >
         {filtered.length} of {artists.length} artists
         {genre !== "All sounds" ? ` · ${genre}` : " · All sounds"}
-        {search.trim() ? ` · Matching “${search.trim()}”` : ""}
+        {query ? ` · Matching “${query}”` : ""}
       </p>
       {genre === "All sounds" ? (
         <h3 className="sr-only">Artists in the collection</h3>
@@ -85,7 +122,7 @@ export default function Catalog() {
         </header>
       )}
       <div className="artist-grid">
-        {filtered.map((artist) => (
+        {filtered.map(({ artist, matchingSongs }) => (
           <article
             className="artist-card"
             key={artist.id}
@@ -103,6 +140,12 @@ export default function Catalog() {
                 <span>{artist.years}</span>
               </div>
               <h4>{artist.name}</h4>
+              {matchingSongs.length > 0 && (
+                <div className="catalog-track-matches">
+                  <p>{matchingSongs.length === 1 ? "Matching track" : "Matching tracks"}</p>
+                  <TrackList artist={artist} songs={matchingSongs} />
+                </div>
+              )}
               <p>{artist.bio}</p>
               <div className="artist-discovery-links">
                 {artistLinks(artist).map(({ platform, href }) => (
@@ -121,34 +164,45 @@ export default function Catalog() {
                   </a>
                 ))}
               </div>
-              <details>
-                <summary>
-                  {artist.songs.length} essential tracks
-                  {artist.trackPlatform === "youtube" ? " · YouTube" : ""}{" "}
-                  <span aria-hidden="true">
-                    <ArrowIcon />
-                  </span>
-                </summary>
-                <ol className="track-list">
-                  {artist.songs.map((song, index) => (
-                    <li key={song}>
-                      <span>{String(index + 1).padStart(2, "0")}</span>
-                      <div className="track-details">
-                        <span className="track-title">{song}</span>
-                        <TrackLinks artist={artist} song={song} />
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </details>
+              {matchingSongs.length < artist.songs.length && (
+                <details>
+                  <summary>
+                    {artist.songs.length - matchingSongs.length}
+                    {matchingSongs.length > 0 ? " more" : ""} essential{" "}
+                    {artist.songs.length - matchingSongs.length === 1 ? "track" : "tracks"}
+                    {artist.trackPlatform === "youtube" ? " · YouTube" : ""}{" "}
+                    <span aria-hidden="true">
+                      <ArrowIcon />
+                    </span>
+                  </summary>
+                  <TrackList
+                    artist={artist}
+                    songs={artist.songs.filter((song) => !matchingSongs.includes(song))}
+                  />
+                </details>
+              )}
             </div>
           </article>
         ))}
       </div>
       {!filtered.length && (
-        <p className="empty-state">
-          No records match that search. Try another artist or song.
-        </p>
+        <div className="empty-state">
+          <p>
+            {hasMatchesInOtherGenres
+              ? `No matches in ${genre}. Try searching across all genres.`
+              : "No artists or tracks match this search."}
+          </p>
+          <div className="filter-tabs catalog-empty-actions">
+            <button type="button" onClick={clearSearch}>
+              Clear search
+            </button>
+            {hasMatchesInOtherGenres && (
+              <button type="button" onClick={searchAllGenres}>
+                Search all genres
+              </button>
+            )}
+          </div>
+        </div>
       )}
     </section>
   );
