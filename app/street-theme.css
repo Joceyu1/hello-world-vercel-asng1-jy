@@ -646,6 +646,10 @@ body {
 }
 
 .catalog-results {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   color: var(--street-blue);
   font:
     700 10px/1.7 "Space Mono",
@@ -655,6 +659,11 @@ body {
   margin-bottom: 26px;
   border-bottom: 1px dashed #afa58e;
   overflow-wrap: anywhere;
+}
+
+.catalog-results > p {
+  min-width: 0;
+  margin: 0;
 }
 
 .catalog-track-matches {
@@ -668,14 +677,6 @@ body {
   margin: 0 0 6px;
   color: var(--street-blue);
   font: 700 10px/1.7 "Space Mono", "Courier New", monospace;
-}
-
-.collection .empty-state > p {
-  margin: 0 0 14px;
-}
-
-.catalog-empty-actions {
-  justify-content: center;
 }
 
 .search-box {

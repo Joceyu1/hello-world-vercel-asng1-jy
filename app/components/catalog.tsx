@@ -16,6 +16,16 @@ const trackCount = artists.reduce(
   0,
 );
 
+function searchText(text: string) {
+  return text
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/\p{M}/gu, "")
+    .replace(/['’‘]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function TrackList({ artist, songs }: { artist: Artist; songs: string[] }) {
   return (
     <ol className="track-list">
@@ -36,21 +46,21 @@ export default function Catalog() {
   const { genre, setGenre } = useGenre();
   const [search, setSearch] = useState("");
   const searchInput = useRef<HTMLInputElement>(null);
+  const searchResults = useRef<HTMLParagraphElement>(null);
   const query = search.trim();
-  const term = query.toLowerCase();
+  const term = searchText(query);
   const matches = artists.flatMap((artist) => {
-    const artistText = `${artist.name} ${(artist.aliases ?? []).join(" ")} ${artist.hometown}`.toLowerCase();
-    const catalogText = `${artistText} ${artist.songs.join(" ").toLowerCase()}`;
-    if (!catalogText.includes(term)) return [];
-    const matchingSongs = artistText.includes(term)
-      ? []
-      : artist.songs.filter((song) => song.toLowerCase().includes(term));
-    return [{ artist, matchingSongs }];
+    if (!query) return [{ artist, matchingSongs: [] }];
+    if (!term) return [];
+    const artistText = searchText(`${artist.name} ${(artist.aliases ?? []).join(" ")} ${artist.hometown}`);
+    if (artistText.includes(term)) return [{ artist, matchingSongs: [] }];
+    const matchingSongs = artist.songs.filter((song) => searchText(song).includes(term));
+    return matchingSongs.length ? [{ artist, matchingSongs }] : [];
   });
   const filtered = matches.filter(({ artist }) =>
     genre === "All sounds" || artist.genre === genre,
   );
-  const hasMatchesInOtherGenres = matches.length > 0 && filtered.length === 0;
+  const hiddenMatches = query ? matches.length - filtered.length : 0;
 
   function clearSearch() {
     setSearch("");
@@ -59,7 +69,7 @@ export default function Catalog() {
 
   function searchAllGenres() {
     setGenre("All sounds");
-    searchInput.current?.focus();
+    searchResults.current?.focus();
   }
   return (
     <section id="collection" className="section collection">
@@ -100,16 +110,34 @@ export default function Catalog() {
         each song. Links open searches or discovery pages; availability and playback
         depend on the service. Artist photographs may be from later years.
       </p>
-      <p
-        className="catalog-results"
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        {filtered.length} of {artists.length} artists
-        {genre !== "All sounds" ? ` · ${genre}` : " · All sounds"}
-        {query ? ` · Matching “${query}”` : ""}
-      </p>
+      <div className="catalog-results">
+        <p
+          ref={searchResults}
+          tabIndex={-1}
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {query
+            ? `${filtered.length} matching ${filtered.length === 1 ? "artist" : "artists"}`
+            : `${filtered.length} of ${artists.length} artists`}
+          {" · "}{genre}
+          {query ? ` · “${query}”` : ""}
+          {hiddenMatches > 0 && ` · ${hiddenMatches} more in other genres`}
+        </p>
+        {query && (
+          <div className="filter-tabs" role="group" aria-label="Search actions">
+            <button type="button" onClick={clearSearch}>
+              Clear search
+            </button>
+            {hiddenMatches > 0 && (
+              <button type="button" onClick={searchAllGenres}>
+                Search all genres
+              </button>
+            )}
+          </div>
+        )}
+      </div>
       {genre === "All sounds" ? (
         <h3 className="sr-only">Artists in the collection</h3>
       ) : filtered.length > 0 && (
@@ -188,20 +216,10 @@ export default function Catalog() {
       {!filtered.length && (
         <div className="empty-state">
           <p>
-            {hasMatchesInOtherGenres
-              ? `No matches in ${genre}. Try searching across all genres.`
+            {hiddenMatches > 0
+              ? `No matches in ${genre}.`
               : "No artists or tracks match this search."}
           </p>
-          <div className="filter-tabs catalog-empty-actions">
-            <button type="button" onClick={clearSearch}>
-              Clear search
-            </button>
-            {hasMatchesInOtherGenres && (
-              <button type="button" onClick={searchAllGenres}>
-                Search all genres
-              </button>
-            )}
-          </div>
         </div>
       )}
     </section>
