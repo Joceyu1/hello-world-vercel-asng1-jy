@@ -22,16 +22,21 @@ export default function ArtistPortrait({
   const photo =
     imageIndex === 0 ? entry : imageIndex === 1 ? entry?.fallback : undefined;
   const credit = photo ?? entry;
+  const spotifySleeve = credit?.src.startsWith("https://i.scdn.co/image/") ?? false;
   const loading = Boolean(photo && loadedSource !== photo.src);
   return (
     <>
-      <div className={`record-art art-${artistId}`} aria-busy={loading}>
+      <div
+        className={`record-art art-${artistId}${spotifySleeve && photo ? " record-art--spotify" : ""}`}
+        aria-busy={loading}
+      >
         {photo ? (
           <Image
             src={photo.src}
             alt={photo.alt}
             fill
             sizes="(max-width: 540px) 88vw, (max-width: 800px) 43vw, 29vw"
+            unoptimized={spotifySleeve}
             className="artist-portrait"
             style={{
               objectFit: photo.fit ?? "cover",
@@ -43,7 +48,7 @@ export default function ArtistPortrait({
         ) : entry ? (
           <div className="portrait-placeholder">
             <span>{name}</span>
-            <small>Artist photo unavailable</small>
+            <small>{entry.kind === "sleeve" ? "Release artwork unavailable" : "Artist photo unavailable"}</small>
           </div>
         ) : (
           <div className="catalog-sleeve" aria-hidden="true">
@@ -56,12 +61,30 @@ export default function ArtistPortrait({
             <span>Loading artist photo…</span>
           </div>
         )}
-        <span className="record-code">
-          SIDE B / {String(number).padStart(2, "0")}
-        </span>
-        <span className="record-genre">{genre}</span>
+        {(!spotifySleeve || !photo) && (
+          <>
+            <span className="record-code">
+              SIDE B / {String(number).padStart(2, "0")}
+            </span>
+            <span className="record-genre">{genre}</span>
+          </>
+        )}
       </div>
-      {credit && (
+      {credit && spotifySleeve ? (
+        <div className="photo-credit">
+          {photo && <span className="photo-caption">{credit.caption} · {genre}</span>}
+          <a
+            className="spotify-artwork-credit"
+            href={credit.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`View release on Spotify for ${name} (opens a new tab)`}
+          >
+            <Image src="/images/spotify-mark.png" alt="" width={21} height={21} unoptimized />
+            View release on Spotify
+          </a>
+        </div>
+      ) : credit && (
         <div className="photo-credit">
           <span className="photo-caption">{credit.caption}</span>
           <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer">

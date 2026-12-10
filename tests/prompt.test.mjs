@@ -8,6 +8,7 @@ import { createRequire } from "node:module";
 const out = mkdtempSync(join(tmpdir(), "side-b-tests-"));
 execFileSync("./node_modules/.bin/tsc", [
   "lib/music/catalog.ts",
+  "lib/music/artist-photos.ts",
   "lib/music/artist-matches.ts",
   "lib/music/prompt.ts",
   "--outDir",
@@ -23,6 +24,7 @@ const { studioArtists, genres, spotifySearch, trackSearch, trackPlatformLabel, t
   join(out, "artists.js"),
 );
 const { catalogArtists: artists } = require(join(out, "catalog.js"));
+const { artistPhotos } = require(join(out, "artist-photos.js"));
 const { artistMatches } = require(join(out, "artist-matches.js"));
 const { buildPrompt, parseNote, validateInput } = require(
   join(out, "prompt.js"),
@@ -97,7 +99,7 @@ test("catalog keeps studio essentials and lists distinct songs for every artist"
     assert.ok(a.songs.every((song) => song === song.trim() && song.length > 0));
   }
 });
-test("playlist and Europop additions are public and stay outside studio validation", () => {
+test("public catalog additions stay outside studio validation", () => {
   assert.deepEqual(artists.slice(0, studioArtists.length), studioArtists);
   assert.equal(new Set(artists.map((artist) => artist.id)).size, artists.length);
 
@@ -111,8 +113,28 @@ test("playlist and Europop additions are public and stay outside studio validati
   for (const id of ["blue", "liberty-x", "hearsay", "s-club-8", "samantha-mumba"]) {
     assert.equal(additions.find((artist) => artist.id === id)?.era, "Early 2000s", id);
   }
+  for (const id of ["all-4-one", "k-ci-and-jojo"]) {
+    assert.equal(additions.find((artist) => artist.id === id)?.genre, "R&B", id);
+  }
+  assert.equal(artists.filter(({ id, genre }) => id === "jodeci" && genre === "R&B").length, 1);
   for (const artist of additions) {
     assert.throws(() => validateInput({ ...input, artistId: artist.id }), /Choose an artist/, artist.id);
+  }
+});
+test("public catalog additions have their own credited Spotify release artwork", () => {
+  const additions = artists.slice(studioArtists.length);
+  const usedImages = new Set();
+  for (const { id, name } of additions) {
+    const photo = artistPhotos[id];
+    assert.ok(photo, id);
+    assert.match(photo.src, /^https:\/\/i\.scdn\.co\/image\/[\da-f]+$/i);
+    assert.match(photo.sourceUrl, /^https:\/\/open\.spotify\.com\/album\/[\da-z]+$/i);
+    assert.equal(photo.kind, "sleeve");
+    assert.equal(photo.fit, "contain");
+    assert.ok(photo.alt.includes(name), id);
+    assert.ok(photo.credit.includes("Spotify"), id);
+    assert.ok(!usedImages.has(photo.src), id);
+    usedImages.add(photo.src);
   }
 });
 test("genre-based matches use real catalog tracks from the 1990s", () => {

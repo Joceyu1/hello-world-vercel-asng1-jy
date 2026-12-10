@@ -778,6 +778,18 @@ body {
   pointer-events: none;
 }
 
+.record-art--spotify {
+  background-color: #23221f;
+}
+
+.record-art--spotify::after {
+  content: none;
+}
+
+.record-art--spotify .artist-portrait {
+  filter: none;
+}
+
 .record-code {
   display: inline-block;
   padding: 6px 8px;
@@ -839,6 +851,12 @@ body {
   color: #3f52a4;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+.spotify-artwork-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .photo-caption {

@@ -6,4 +6,6 @@ The locally bundled files are photographs selected from Wikimedia Commons. These
 
 Some groups use clearly labeled album sleeves from the Apple Music public catalog. Those retain publisher-hosted image URLs and source-album links; no Creative Commons license or photographer credit is claimed for them. L.A. Boyz uses the listener's supplied 8days/Mediacorp image URL. Its source is credited without inventing a reuse license; an independently verified Stanley Huang member portrait is bundled as a fallback.
 
+The UK pop, Europop, and additional R&B sleeves use exact Spotify catalog artwork with links to the corresponding releases. Those files remain provider-hosted and are shown uncropped. The small Spotify mark next to each credit is from [Simple Icons](https://cdn.jsdelivr.net/npm/simple-icons@14.15.0/icons/spotify.svg).
+
 The generated alley artwork used elsewhere on the site is documented separately in `../README.md` and is never used as an artist portrait.

@@ -1,3 +1,7 @@
+import { europopArtistPhotos } from "./europop-artist-photos";
+import { rnbArtistPhotos } from "./rnb-artist-photos";
+import { ukPopArtistPhotos } from "./uk-pop-artist-photos";
+
 export type ArtistPhoto = {
   src: string;
   alt: string;
@@ -16,6 +20,9 @@ export type ArtistPhoto = {
 // Photographs and source credits selected for these specific artists.
 // Local files are bundled; remote photos and sleeves use verified source URLs.
 export const artistPhotos: Record<string, ArtistPhoto> = {
+  ...ukPopArtistPhotos,
+  ...europopArtistPhotos,
+  ...rnbArtistPhotos,
   "nsync": {
     "src": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/36/22/d6/3622d665-873c-57b8-392b-971292e6086f/012414170224.jpg/600x600bb.jpg",
     "originalUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/36/22/d6/3622d665-873c-57b8-392b-971292e6086f/012414170224.jpg/3600x3600bb.jpg",
