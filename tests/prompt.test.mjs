@@ -20,10 +20,11 @@ execFileSync("./node_modules/.bin/tsc", [
   "--skipLibCheck",
 ]);
 const require = createRequire(import.meta.url);
-const { studioArtists, genres, spotifySearch, trackSearch, trackPlatformLabel, trackLinks, artistDiscographyUrl } = require(
+const { studioArtists, genres, artistLinks, spotifySearch, trackSearch, trackPlatformLabel, trackLinks, artistDiscographyUrl } = require(
   join(out, "artists.js"),
 );
-const { catalogArtists: artists } = require(join(out, "catalog.js"));
+const { catalogArtists: artists, catalogFilters, firstGenKpopFilter, matchesCatalogFilter } = require(join(out, "catalog.js"));
+const { firstGenKpopArtists } = require(join(out, "first-gen-kpop.js"));
 const { artistPhotos } = require(join(out, "artist-photos.js"));
 const { artistMatches } = require(join(out, "artist-matches.js"));
 const { buildPrompt, parseNote, validateInput } = require(
@@ -148,12 +149,33 @@ test("genre-based matches use real catalog tracks from the 1990s", () => {
     assert.ok(Number.isInteger(match.year) && match.year >= 1990 && match.year <= 1999, match.id);
   }
 });
+test("first-gen K-pop collection members also appear under their own genre", () => {
+  assert.ok(catalogFilters.includes(firstGenKpopFilter));
+  assert.deepEqual(artists.filter((artist) => matchesCatalogFilter(artist, firstGenKpopFilter)), firstGenKpopArtists);
+  const examples = {
+    hot: "Pop", ses: "R&B", "baby-vox": "Dance-pop", deux: "New jack swing",
+    "seo-taiji-and-boys": "Hip hop", "click-b": "Rock", nrg: "Eurodance",
+  };
+  for (const [id, genre] of Object.entries(examples)) {
+    const artist = firstGenKpopArtists.find((entry) => entry.id === id);
+    assert.ok(artist, id);
+    assert.equal(artist.genre, genre, id);
+  }
+  for (const artist of firstGenKpopArtists) {
+    assert.ok(matchesCatalogFilter(artist, artist.genre), artist.id);
+    assert.ok(matchesCatalogFilter(artist, "All sounds"), artist.id);
+    assert.match(artist.spotifyArtistUrl, /^https:\/\/open\.spotify\.com\/artist\/[\da-z]+$/i);
+    assert.equal(artistLinks(artist).find(({ platform }) => platform === "Spotify").href, artist.spotifyArtistUrl);
+  }
+});
 test("genre filters cover every catalog genre including the expanded dance and R&B sounds", () => {
   assert.deepEqual([...genres], [
     "Hip hop",
     "New jack swing",
     "R&B",
     "Pop",
+    "Dance-pop",
+    "Rock",
     "Europop",
     "Techno",
     "Rave",

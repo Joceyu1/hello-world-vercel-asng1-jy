@@ -9,21 +9,26 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { genres, type Genre } from "@/lib/music/artists";
-import { catalogArtists } from "@/lib/music/catalog";
-
-export type GenreFilter = "All sounds" | Genre;
+import {
+  catalogArtists,
+  catalogFilters,
+  matchesCatalogFilter,
+  type CatalogFilter,
+} from "@/lib/music/catalog";
 
 type GenreSelection = {
-  genre: GenreFilter;
-  setGenre: (genre: GenreFilter) => void;
+  genre: CatalogFilter;
+  setGenre: (genre: CatalogFilter) => void;
 };
 
 const GenreContext = createContext<GenreSelection | null>(null);
-const genreOptions: GenreFilter[] = ["All sounds", ...genres];
+const genreOptions = catalogFilters.map((option) => ({
+  option,
+  count: catalogArtists.filter((artist) => matchesCatalogFilter(artist, option)).length,
+}));
 
 export function GenreProvider({ children }: { children: ReactNode }) {
-  const [genre, setGenre] = useState<GenreFilter>("All sounds");
+  const [genre, setGenre] = useState<CatalogFilter>("All sounds");
   const selection = useMemo(() => ({ genre, setGenre }), [genre]);
   return <GenreContext.Provider value={selection}>{children}</GenreContext.Provider>;
 }
@@ -38,7 +43,7 @@ export default function GenreTabs({ variant = "strip" }: { variant?: "strip" | "
   const { genre, setGenre } = useGenre();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
-  function selectGenre(next: GenreFilter) {
+  function selectGenre(next: CatalogFilter) {
     setGenre(next);
     if (variant === "strip") {
       requestAnimationFrame(() => {
@@ -67,12 +72,11 @@ export default function GenreTabs({ variant = "strip" }: { variant?: "strip" | "
   return (
     <nav
       className={`genre-browser genre-browser-${variant}`}
-      aria-label={variant === "strip" ? "Browse artists by genre" : "Filter artists by genre"}
+      aria-label={variant === "strip" ? "Browse artists by genre or collection" : "Filter artists by genre or collection"}
     >
       <span className="genre-browser-label">PICK YOUR SOUND</span>
       <div className="genre-browser-track">
-        {genreOptions.map((option, index) => {
-          const count = option === "All sounds" ? catalogArtists.length : catalogArtists.filter((artist) => artist.genre === option).length;
+        {genreOptions.map(({ option, count }, index) => {
           return (
             <button
               className="genre-browser-tab"

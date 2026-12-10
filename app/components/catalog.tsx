@@ -9,7 +9,8 @@ import {
   genreDescriptions,
   type Artist,
 } from "@/lib/music/artists";
-import { catalogArtists } from "@/lib/music/catalog";
+import { catalogArtists, firstGenKpopFilter, matchesCatalogFilter } from "@/lib/music/catalog";
+import { firstGenKpopPlaylistUrl } from "@/lib/music/first-gen-kpop";
 
 const trackCount = catalogArtists.reduce(
   (total, artist) => total + artist.songs.length,
@@ -57,10 +58,13 @@ export default function Catalog() {
     const matchingSongs = artist.songs.filter((song) => searchText(song).includes(term));
     return matchingSongs.length ? [{ artist, matchingSongs }] : [];
   });
-  const filtered = matches.filter(({ artist }) =>
-    genre === "All sounds" || artist.genre === genre,
-  );
+  const filtered = matches.filter(({ artist }) => matchesCatalogFilter(artist, genre));
   const hiddenMatches = query ? matches.length - filtered.length : 0;
+  const playlist = genre === firstGenKpopFilter
+    ? { label: "1st Generation Bops on Spotify", href: firstGenKpopPlaylistUrl }
+    : genre === "Pop"
+      ? { label: "UK-Pop playlist on Spotify", href: "https://open.spotify.com/playlist/7jGEEXHOV0BQeWT53j8JY0" }
+      : null;
 
   function clearSearch() {
     setSearch("");
@@ -107,8 +111,8 @@ export default function Catalog() {
       <p className="catalog-note">
         Hand-picked essentials from the late 80s and 90s, plus early-2000s pop
         favorites. Choose Spotify, YouTube, Apple Music, or Last.fm to explore
-        each song. Links open searches or discovery pages; availability and playback
-        depend on the service. Artist photographs may be from later years.
+        each song. Availability and playback depend on the service. Artist
+        photographs may be from later years.
       </p>
       <div className="catalog-results">
         <p
@@ -123,7 +127,7 @@ export default function Catalog() {
             : `${filtered.length} of ${catalogArtists.length} artists`}
           {" · "}{genre}
           {query ? ` · “${query}”` : ""}
-          {hiddenMatches > 0 && ` · ${hiddenMatches} more in other genres`}
+          {hiddenMatches > 0 && ` · ${hiddenMatches} more across the collection`}
         </p>
         {query && (
           <div className="filter-tabs" role="group" aria-label="Search actions">
@@ -147,15 +151,17 @@ export default function Catalog() {
             <h3>{genre}</h3>
           </div>
           <p>
-            {genreDescriptions[genre]}
-            {genre === "Pop" && (
+            {genre === firstGenKpopFilter
+              ? "Explore Korea's early idol groups, vocal acts, rock bands, club performers, and hip-hop crews. Each act also appears under its primary sound."
+              : genreDescriptions[genre]}
+            {playlist && (
               <a
                 className="catalog-playlist-link"
-                href="https://open.spotify.com/playlist/7jGEEXHOV0BQeWT53j8JY0"
+                href={playlist.href}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                UK-Pop playlist on Spotify <ArrowIcon />
+                {playlist.label} <ArrowIcon />
               </a>
             )}
           </p>
@@ -197,7 +203,9 @@ export default function Catalog() {
                     rel="noopener noreferrer"
                     aria-label={platform === "Last.fm"
                       ? `Explore ${artist.name}'s discography on Last.fm (opens a new tab)`
-                      : `Search for ${artist.name} on ${platform} (opens a new tab)`}
+                      : platform === "Spotify" && artist.spotifyArtistUrl
+                        ? `Open ${artist.name} on Spotify (opens a new tab)`
+                        : `Search for ${artist.name} on ${platform} (opens a new tab)`}
                   >
                     {platform === "Last.fm" ? "Explore discography on Last.fm" : platform}{" "}
                     <ArrowIcon />
