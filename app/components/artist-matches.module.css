@@ -1,0 +1,164 @@
+.section:global(.section) {
+  padding-block: clamp(30px, 5vw, 62px);
+}
+
+.headingAccent {
+  color: var(--street-blue);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  align-items: stretch;
+  gap: clamp(18px, 4vw, 54px);
+}
+
+.picker {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.picker legend {
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.choice {
+  position: relative;
+  display: grid;
+  cursor: pointer;
+}
+
+.choiceCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 57px;
+  border: 1px solid var(--line);
+  background: var(--street-paper);
+  padding: 8px 8px 8px 29px;
+}
+
+.choiceCard::before {
+  position: absolute;
+  top: 50%;
+  left: 9px;
+  width: 12px;
+  height: 12px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  content: "";
+}
+
+.choice:hover .choiceCard {
+  border-color: var(--street-blue);
+}
+
+.choice input:checked + .choiceCard {
+  border-color: var(--street-blue);
+  background: var(--street-blue);
+  color: white;
+}
+
+.choice input:checked + .choiceCard::before {
+  background: white;
+  box-shadow: inset 0 0 0 2px var(--street-blue);
+}
+
+.choice input:focus-visible + .choiceCard {
+  outline: 3px solid var(--foreground);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+.choiceName {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.taste {
+  margin-top: 4px;
+  color: var(--muted);
+  font: 10px/1.35 "Space Mono", "Courier New", monospace;
+  overflow-wrap: anywhere;
+}
+
+.choice input:checked + .choiceCard .taste {
+  color: #f0f3ff;
+}
+
+.result {
+  min-width: 0;
+  border: 2px solid var(--foreground);
+  border-top: 6px solid var(--lime);
+  background: #23221f;
+  color: var(--street-paper);
+  box-shadow: 4px 4px 0 #15141b43;
+  padding: clamp(18px, 3vw, 36px);
+}
+
+.match {
+  margin: 0;
+  font-size: clamp(18px, 2.5vw, 28px);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.match span {
+  display: block;
+  color: var(--lime);
+  font: 400 clamp(30px, 4vw, 54px)/1.12 "Anton", Impact, sans-serif;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+
+.reason {
+  margin: 14px 0 18px;
+  max-width: 54ch;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.starter {
+  border-top: 1px solid #66635a;
+  padding-top: 14px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.starter span {
+  display: block;
+  margin-bottom: 4px;
+  font: 700 10px/1.5 "Space Mono", "Courier New", monospace;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.result :global(.track-platform-link) {
+  color: var(--lime);
+  padding-block: 7px;
+}
+
+.result :global(.track-platform-link):hover {
+  color: white;
+}
+
+@media (max-width: 700px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

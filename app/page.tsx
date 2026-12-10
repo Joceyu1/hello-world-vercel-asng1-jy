@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import CityScenes from "./components/city-scenes";
 import Catalog from "./components/catalog";
+import ArtistMatches from "./components/artist-matches";
 import GenreTabs, { GenreProvider } from "./components/genre-tabs";
 import TrackLinks from "./components/track-links";
 import Studio from "./components/studio";
@@ -54,7 +55,10 @@ export default async function Home() {
             <br className="desktop-break" /> and let the crowd decide what hits.
           </p>
           <div className="hero-actions">
-            <a className="button button-lime" href="#collection">
+            <a className="button button-lime" href="#artist-matches">
+              Find your ’90s match <ArrowIcon />
+            </a>
+            <a className="button button-outline" href="#collection">
               Dig into the collection{" "}
               <span aria-hidden="true">
                 <ArrowIcon />
@@ -137,6 +141,7 @@ export default async function Home() {
         </span>
         <TrackLinks artist={dailyArtist} song={dailyArtist.songs[0]} />
       </div>
+      <ArtistMatches />
       <Catalog />
       <section className="closing">
         <div className="closing-photo-background" aria-hidden="true">

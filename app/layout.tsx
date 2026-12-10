@@ -31,6 +31,7 @@ export default function RootLayout({
             <i>®</i>
           </Link>
           <nav aria-label="Main navigation">
+            <Link href="/#artist-matches">Artist matches</Link>
             <Link href="/#wall">Rate B-sides</Link>
             <Link href="/#collection">The collection</Link>
             <Link href="/#studio">AI studio</Link>
