@@ -165,6 +165,33 @@
   color: white;
 }
 
+.matchChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #66635a;
+}
+
+.matchChoices button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid #9b9383;
+  color: var(--street-paper);
+  font: 700 11px/1.35 "Space Mono", "Courier New", monospace;
+}
+
+.matchChoices button:hover {
+  border-color: var(--lime);
+}
+
+.matchChoices button[aria-pressed="true"] {
+  border-color: var(--lime);
+  background: var(--lime);
+  color: #23221f;
+}
+
 @media (max-width: 700px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);

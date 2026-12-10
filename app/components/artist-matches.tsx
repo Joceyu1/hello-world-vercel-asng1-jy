@@ -16,6 +16,11 @@ const matchGenres = [...new Set(matches.map(({ genre }) => genre))];
 export default function ArtistMatches() {
   const [selected, setSelected] = useState(matches[0]);
   const visibleMatches = matches.filter(({ genre }) => genre === selected.genre);
+  const artistChoices = visibleMatches.filter((match, index) =>
+    visibleMatches.findIndex(({ modernArtist }) => modernArtist === match.modernArtist) === index,
+  );
+  const matchChoices = visibleMatches.filter(({ modernArtist }) => modernArtist === selected.modernArtist);
+  const recommendation = selected.artist.name.endsWith(".") ? selected.artist.name : `${selected.artist.name}.`;
 
   function selectGenre(genre: (typeof matchGenres)[number]) {
     if (genre === selected.genre) return;
@@ -51,14 +56,14 @@ export default function ArtistMatches() {
         <fieldset className={styles.picker} id="artist-match-choices">
           <legend>Pick a current artist or a sound you like</legend>
           <div className={styles.choices}>
-            {visibleMatches.map((match) => (
+            {artistChoices.map((match) => (
               <label className={styles.choice} key={match.id}>
                 <input
                   className="sr-only"
                   type="radio"
                   name="current-artist"
                   value={match.id}
-                  checked={selected.id === match.id}
+                  checked={selected.modernArtist === match.modernArtist}
                   onChange={() => setSelected(match)}
                 />
                 <span className={styles.choiceCard}>
@@ -73,7 +78,7 @@ export default function ArtistMatches() {
           <div aria-live="polite" aria-atomic="true">
             <h3 className={styles.match}>
               If you like listening to <strong>{selected.modernArtist}</strong>,
-              you’ll also love <span>{selected.artist.name}.</span>
+              you’ll also love <span>{recommendation}</span>
             </h3>
             <p className={styles.reason}>{selected.reason}</p>
             <p className={styles.starter}>
@@ -82,6 +87,20 @@ export default function ArtistMatches() {
             </p>
           </div>
           <TrackLinks artist={selected.artist} song={selected.song} />
+          {matchChoices.length > 1 && (
+            <div className={styles.matchChoices} role="group" aria-label={`Matches for ${selected.modernArtist}`}>
+              {matchChoices.map((match) => (
+                <button
+                  key={match.id}
+                  type="button"
+                  aria-pressed={match.id === selected.id}
+                  onClick={() => setSelected(match)}
+                >
+                  {match.artist.name}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </section>

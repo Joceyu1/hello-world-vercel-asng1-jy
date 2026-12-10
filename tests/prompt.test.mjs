@@ -149,6 +149,16 @@ test("genre-based matches use real catalog tracks from the 1990s", () => {
     assert.ok(Number.isInteger(match.year) && match.year >= 1990 && match.year <= 1999, match.id);
   }
 });
+test("first-gen K-pop matches span the matcher genres and lead with S.E.S. for NewJeans", () => {
+  const newJeansMatches = artistMatches.filter(({ genre, modernArtist }) => genre === "Pop" && modernArtist === "NewJeans");
+  assert.deepEqual(newJeansMatches.map(({ artistId }) => artistId), ["ses", "tlc"]);
+
+  const firstGenIds = new Set(firstGenKpopArtists.map(({ id }) => id));
+  const firstGenMatches = artistMatches.filter(({ artistId }) => firstGenIds.has(artistId));
+  assert.deepEqual([...new Set(firstGenMatches.map(({ genre }) => genre))].sort(), [
+    "Dance / electronic", "Hip hop", "Pop", "R&B", "Rock / alternative",
+  ]);
+});
 test("first-gen K-pop collection members also appear under their own genre", () => {
   assert.ok(catalogFilters.includes(firstGenKpopFilter));
   assert.deepEqual(artists.filter((artist) => matchesCatalogFilter(artist, firstGenKpopFilter)), firstGenKpopArtists);
