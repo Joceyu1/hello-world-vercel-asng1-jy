@@ -536,15 +536,15 @@ test("expanded artists can reserve notes and unknown artists remain rejected", a
   );
 });
 
-test("database artist whitelist exactly matches all 40 catalog artists", async () => {
-  // Use the actual catalog export rather than maintaining another copied list.
+test("database artist whitelist exactly matches all 40 studio artists", async () => {
+  // Use the list shared by the studio picker and prompt validation.
   const compiled = ts.transpileModule(
     readFileSync(new URL("../lib/music/artists.ts", import.meta.url), "utf8"),
     { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } },
   );
-  const catalogExports = {};
-  new Function("exports", compiled.outputText)(catalogExports);
-  const artistIds = catalogExports.artists.map((artist) => artist.id).sort();
+  const artistExports = {};
+  new Function("exports", compiled.outputText)(artistExports);
+  const artistIds = artistExports.studioArtists.map((artist) => artist.id).sort();
   assert.equal(artistIds.length, 40);
   const { rows } = await db.query(
     "select pg_get_constraintdef(oid) as definition from pg_constraint where conrelid='public.generations'::regclass and conname='generations_artist_id_check'",
@@ -553,7 +553,7 @@ test("database artist whitelist exactly matches all 40 catalog artists", async (
     .map((match) => match[1])
     .sort();
   assert.deepEqual(allowedIds, artistIds);
-  // Verify every catalog ID is accepted, without consuming users' daily quotas.
+  // Verify every studio ID is accepted, without consuming users' daily quotas.
   await db.exec("begin; set local role service_role");
   try {
     const inserted = await db.query(

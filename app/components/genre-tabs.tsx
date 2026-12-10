@@ -9,7 +9,8 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { artists, genres, type Genre } from "@/lib/music/artists";
+import { genres, type Genre } from "@/lib/music/artists";
+import { catalogArtists } from "@/lib/music/catalog";
 
 export type GenreFilter = "All sounds" | Genre;
 
@@ -71,7 +72,7 @@ export default function GenreTabs({ variant = "strip" }: { variant?: "strip" | "
       <span className="genre-browser-label">PICK YOUR SOUND</span>
       <div className="genre-browser-track">
         {genreOptions.map((option, index) => {
-          const count = option === "All sounds" ? artists.length : artists.filter((artist) => artist.genre === option).length;
+          const count = option === "All sounds" ? catalogArtists.length : catalogArtists.filter((artist) => artist.genre === option).length;
           return (
             <button
               className="genre-browser-tab"

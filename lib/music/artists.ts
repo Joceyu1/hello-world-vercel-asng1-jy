@@ -3,6 +3,7 @@ export const genres = [
   "New jack swing",
   "R&B",
   "Pop",
+  "Europop",
   "Techno",
   "Rave",
   "Eurodance",
@@ -13,7 +14,8 @@ export const genreDescriptions: Record<Genre, string> = {
   "Hip hop": "Born from Black and Latino communities in 1970s New York, hip hop brings MCs, DJs, and rhythmic storytelling together. In this collection, listen for sampled jazz and soul, breakbeats, and rhymes that move between neighborhood stories and playful conversation.",
   "New jack swing": "New jack swing took shape in the late 1980s, pairing R&B vocals with hip-hop production and dance-floor energy. Listen for swung drum-machine patterns, sharp snares, bright synths, and vocal harmonies that give the groove its bounce.",
   "R&B": "Rhythm and blues has deep roots in Black American music, with soul, gospel, and funk shaping its many branches. These 90s selections foreground expressive singing, layered harmonies, and grooves that range from slow jams to hip-hop-influenced beats.",
-  "Pop": "Meet the boy bands and girl groups that helped define late-90s and early-2000s pop. From close vocal harmonies and big ballads to dance-floor choruses, these essentials connect the era's radio hits, choreography, and sing-along hooks.",
+  "Pop": "Meet the artists who helped define late-90s and early-2000s pop, including acts from the UK and Ireland. Listen for close vocal harmonies, big ballads, and the dance-floor choruses that made these songs sing-along staples.",
+  "Europop": "European pop groups brought bright synth hooks, punchy rhythms, and big sing-along choruses to 90s radio. This selection covers ABBA-inspired teen pop, bubblegum dance, and songs that crossed over from Eurodance clubs.",
   "Techno": "Techno emerged in 1980s Detroit through Black electronic innovators exploring machines, rhythm, and futurism. Listen for steady four-on-the-floor kicks, repeating synth patterns, and textures that build gradually, turning small changes into big moments on the dance floor.",
   "Rave": "Rave is a dance-music culture rather than one fixed genre. This corner of the collection follows the UK's late-80s and early-90s scene, where breakbeats, house and techno influences, bold samples, and euphoric synths powered shared nights on crowded dance floors.",
   "Eurodance": "Eurodance flourished across Europe in the early 1990s, joining club production with pop hooks. Listen for driving four-on-the-floor drums, bright synth riffs, and, often, a sung chorus trading places with rap verses: music built to carry from the club to the radio.",
@@ -26,6 +28,7 @@ export type Artist = {
   aliases?: string[];
   genre: Genre;
   years: string;
+  era?: "Early 2000s";
   hometown: string;
   bio: string;
   color: string;
@@ -35,7 +38,7 @@ export type Artist = {
 
 // Curated listening essentials, not Spotify popularity rankings. Search links
 // deliberately avoid inventing Spotify track IDs or claiming API retrieval.
-export const artists: Artist[] = [
+export const studioArtists: Artist[] = [
   {
     id: "tribe",
     name: "A Tribe Called Quest",
@@ -951,8 +954,4 @@ export function trackLinks(artist: Artist, song: string): TrackLink[] {
     { platform: "Apple Music", href: `https://music.apple.com/us/search?term=${query}` },
     { platform: "Last.fm", href: `https://www.last.fm/search/tracks?q=${query}` },
   ];
-}
-
-export function getDailyArtist() {
-  return artists[Math.floor(Date.now() / 86400000) % artists.length];
 }

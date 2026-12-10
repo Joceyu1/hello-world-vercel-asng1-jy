@@ -40,10 +40,14 @@ export default function ArtistPortrait({
             onError={() => setImageIndex((current) => current + 1)}
             onLoad={() => setLoadedSource(photo.src)}
           />
-        ) : (
+        ) : entry ? (
           <div className="portrait-placeholder">
             <span>{name}</span>
             <small>Artist photo unavailable</small>
+          </div>
+        ) : (
+          <div className="catalog-sleeve" aria-hidden="true">
+            <span>{name}</span>
           </div>
         )}
         {loading && (

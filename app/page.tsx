@@ -9,14 +9,11 @@ import TrackLinks from "./components/track-links";
 import Studio from "./components/studio";
 import Wall from "./components/wall";
 import { getFeed, getPopGroupsReady } from "@/lib/music/feed";
-import {
-  artists,
-  getDailyArtist,
-} from "@/lib/music/artists";
+import { catalogArtists, getDailyArtist } from "@/lib/music/catalog";
 export const dynamic = "force-dynamic";
 // Leave time around the 45-second AI deadline for authentication and saving.
 export const maxDuration = 60;
-const trackCount = artists.reduce(
+const trackCount = catalogArtists.reduce(
   (total, artist) => total + artist.songs.length,
   0,
 );
@@ -70,7 +67,7 @@ export default async function Home() {
           </div>
           <div className="hero-stats">
             <span>
-              <strong>{artists.length}</strong> ARTISTS
+              <strong>{catalogArtists.length}</strong> ARTISTS
             </span>
             <span>
               <strong>{trackCount}</strong> ESSENTIAL TRACKS

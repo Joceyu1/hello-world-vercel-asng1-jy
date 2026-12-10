@@ -3,7 +3,7 @@ import ArrowIcon from "@/app/components/arrow-icon";
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { artists } from "@/lib/music/artists";
+import { studioArtists } from "@/lib/music/artists";
 import type { Feed, FeedNote } from "@/lib/music/feed-data";
 import { getBrowserFeed } from "@/lib/music/browser-feed";
 import { submitVote } from "@/app/actions/studio";
@@ -14,7 +14,7 @@ function NoteCard({ note, signedIn }: { note: FeedNote; signedIn: boolean }) {
   const [outcome, setOutcome] = useState<"success" | "error" | null>(null);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
-  const artist = artists.find((a) => a.id === note.artist_id);
+  const artist = studioArtists.find((a) => a.id === note.artist_id);
   function cast(value: number) {
     if (!signedIn || pending) return;
     setMessage("");

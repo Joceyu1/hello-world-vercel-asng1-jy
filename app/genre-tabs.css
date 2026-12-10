@@ -35,6 +35,18 @@
   line-height: 1.8;
 }
 
+.catalog-playlist-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-top: 6px;
+  color: var(--street-blue);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .genre-browser {
   min-width: 0;
   max-width: 100%;

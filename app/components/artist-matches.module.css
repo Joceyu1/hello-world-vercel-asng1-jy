@@ -6,6 +6,14 @@
   color: var(--street-blue);
 }
 
+.genreFilters {
+  margin-bottom: 24px;
+}
+
+.genreFilters button {
+  min-height: 40px;
+}
+
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);

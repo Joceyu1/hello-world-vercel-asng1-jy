@@ -7,7 +7,8 @@ import { join } from "node:path";
 import { createRequire } from "node:module";
 const out = mkdtempSync(join(tmpdir(), "side-b-tests-"));
 execFileSync("./node_modules/.bin/tsc", [
-  "lib/music/artists.ts",
+  "lib/music/catalog.ts",
+  "lib/music/artist-matches.ts",
   "lib/music/prompt.ts",
   "--outDir",
   out,
@@ -18,9 +19,11 @@ execFileSync("./node_modules/.bin/tsc", [
   "--skipLibCheck",
 ]);
 const require = createRequire(import.meta.url);
-const { artists, genres, spotifySearch, trackSearch, trackPlatformLabel, trackLinks, artistDiscographyUrl } = require(
+const { studioArtists, genres, spotifySearch, trackSearch, trackPlatformLabel, trackLinks, artistDiscographyUrl } = require(
   join(out, "artists.js"),
 );
+const { catalogArtists: artists } = require(join(out, "catalog.js"));
+const { artistMatches } = require(join(out, "artist-matches.js"));
 const { buildPrompt, parseNote, validateInput } = require(
   join(out, "prompt.js"),
 );
@@ -63,7 +66,7 @@ const newArtistIds = [
   "all-saints",
   "s-club-7",
 ];
-test("catalog preserves the original artists and contains forty distinct artists", () => {
+test("studio preserves the original forty distinct artists", () => {
   const originalIds = [
     "tribe",
     "de-la",
@@ -76,24 +79,51 @@ test("catalog preserves the original artists and contains forty distinct artists
     "orbital",
     "808",
   ];
-  assert.equal(artists.length, 40);
-  assert.equal(new Set(artists.map((a) => a.id)).size, 40);
+  assert.equal(studioArtists.length, 40);
   assert.deepEqual(
-    [...artists.map((a) => a.id)].sort(),
+    studioArtists.map((a) => a.id).sort(),
     [...originalIds, ...newArtistIds].sort(),
   );
 });
-test("catalog contains four hundred essentials and ten distinct tracks per artist", () => {
-  assert.equal(artists.reduce((sum, a) => sum + a.songs.length, 0), 400);
+test("catalog keeps studio essentials and lists distinct songs for every artist", () => {
+  assert.ok(studioArtists.every((artist) => artist.songs.length === 10));
   for (const a of artists) {
-    const expected = 10;
-    assert.equal(a.songs.length, expected, a.name);
+    assert.ok(a.songs.length > 0, a.name);
     assert.equal(
       new Set(a.songs.map((song) => song.trim().toLowerCase())).size,
-      expected,
+      a.songs.length,
       a.name,
     );
     assert.ok(a.songs.every((song) => song === song.trim() && song.length > 0));
+  }
+});
+test("playlist and Europop additions are public and stay outside studio validation", () => {
+  assert.deepEqual(artists.slice(0, studioArtists.length), studioArtists);
+  assert.equal(new Set(artists.map((artist) => artist.id)).size, artists.length);
+
+  const additions = artists.slice(studioArtists.length);
+  for (const id of ["steps", "a1", "five", "b-witched", "911", "tsd", "pj-and-duncan"]) {
+    assert.equal(additions.find((artist) => artist.id === id)?.genre, "Pop", id);
+  }
+  for (const id of ["a-teens", "ace-of-base", "vengaboys", "aqua"]) {
+    assert.equal(additions.find((artist) => artist.id === id)?.genre, "Europop", id);
+  }
+  for (const id of ["blue", "liberty-x", "hearsay", "s-club-8", "samantha-mumba"]) {
+    assert.equal(additions.find((artist) => artist.id === id)?.era, "Early 2000s", id);
+  }
+  for (const artist of additions) {
+    assert.throws(() => validateInput({ ...input, artistId: artist.id }), /Choose an artist/, artist.id);
+  }
+});
+test("genre-based matches use real catalog tracks from the 1990s", () => {
+  assert.equal(new Set(artistMatches.map(({ id }) => id)).size, artistMatches.length);
+  assert.deepEqual([...new Set(artistMatches.map(({ genre }) => genre))].sort(), [
+    "Dance / electronic", "Hip hop", "Pop", "R&B", "Rock / alternative",
+  ]);
+  for (const match of artistMatches) {
+    const artist = artists.find(({ id }) => id === match.artistId);
+    assert.ok(artist?.songs.includes(match.song), match.id);
+    assert.ok(Number.isInteger(match.year) && match.year >= 1990 && match.year <= 1999, match.id);
   }
 });
 test("genre filters cover every catalog genre including the expanded dance and R&B sounds", () => {
@@ -102,6 +132,7 @@ test("genre filters cover every catalog genre including the expanded dance and R
     "New jack swing",
     "R&B",
     "Pop",
+    "Europop",
     "Techno",
     "Rave",
     "Eurodance",

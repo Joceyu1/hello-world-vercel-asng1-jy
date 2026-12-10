@@ -747,6 +747,29 @@ body {
     monospace;
 }
 
+.catalog-sleeve {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  overflow: hidden;
+  padding: 28px;
+  background:
+    repeating-radial-gradient(circle at 88% 50%, #23221f1e 0 1px, transparent 2px 10px),
+    var(--record-color);
+  color: #23221f;
+  font: 400 clamp(29px, 4vw, 48px)/1.08 "Anton", Impact, sans-serif;
+}
+
+.catalog-sleeve span {
+  justify-self: start;
+  max-width: 100%;
+  padding: 7px 12px;
+  background: var(--street-paper);
+  box-shadow: 3px 3px 0 #23221f;
+  overflow-wrap: anywhere;
+}
+
 .record-art::after {
   content: "";
   position: absolute;

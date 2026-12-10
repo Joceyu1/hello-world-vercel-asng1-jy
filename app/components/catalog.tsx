@@ -5,13 +5,13 @@ import TrackLinks from "./track-links";
 import GenreTabs, { useGenre } from "./genre-tabs";
 import { useRef, useState, type CSSProperties } from "react";
 import {
-  artists,
   artistLinks,
   genreDescriptions,
   type Artist,
 } from "@/lib/music/artists";
+import { catalogArtists } from "@/lib/music/catalog";
 
-const trackCount = artists.reduce(
+const trackCount = catalogArtists.reduce(
   (total, artist) => total + artist.songs.length,
   0,
 );
@@ -49,7 +49,7 @@ export default function Catalog() {
   const searchResults = useRef<HTMLParagraphElement>(null);
   const query = search.trim();
   const term = searchText(query);
-  const matches = artists.flatMap((artist) => {
+  const matches = catalogArtists.flatMap((artist) => {
     if (!query) return [{ artist, matchingSongs: [] }];
     if (!term) return [];
     const artistText = searchText(`${artist.name} ${(artist.aliases ?? []).join(" ")} ${artist.hometown}`);
@@ -84,7 +84,7 @@ export default function Catalog() {
         </div>
         <div className="catalog-heading-tools">
           <p>
-            {artists.length} artists. {trackCount} essentials.{" "}
+            {catalogArtists.length} artists. {trackCount} essentials.{" "}
             <br />
             Find your next repeat listen.
           </p>
@@ -120,7 +120,7 @@ export default function Catalog() {
         >
           {query
             ? `${filtered.length} matching ${filtered.length === 1 ? "artist" : "artists"}`
-            : `${filtered.length} of ${artists.length} artists`}
+            : `${filtered.length} of ${catalogArtists.length} artists`}
           {" · "}{genre}
           {query ? ` · “${query}”` : ""}
           {hiddenMatches > 0 && ` · ${hiddenMatches} more in other genres`}
@@ -146,7 +146,19 @@ export default function Catalog() {
             <p className="eyebrow">KNOW THE SOUND</p>
             <h3>{genre}</h3>
           </div>
-          <p>{genreDescriptions[genre]}</p>
+          <p>
+            {genreDescriptions[genre]}
+            {genre === "Pop" && (
+              <a
+                className="catalog-playlist-link"
+                href="https://open.spotify.com/playlist/7jGEEXHOV0BQeWT53j8JY0"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                UK-Pop playlist on Spotify <ArrowIcon />
+              </a>
+            )}
+          </p>
         </header>
       )}
       <div className="artist-grid">
@@ -160,12 +172,12 @@ export default function Catalog() {
               artistId={artist.id}
               name={artist.name}
               genre={artist.genre}
-              number={artists.indexOf(artist) + 1}
+              number={catalogArtists.indexOf(artist) + 1}
             />
             <div className="artist-info">
               <div className="artist-meta">
                 <span>{artist.hometown}</span>
-                <span>{artist.years}</span>
+                <span>{artist.era ? `${artist.era} · ${artist.years}` : artist.years}</span>
               </div>
               <h4>{artist.name}</h4>
               {matchingSongs.length > 0 && (

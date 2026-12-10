@@ -167,7 +167,7 @@ test("returning from Google through the browser cache restores an actionable sig
 
 function studioHarness(response) {
   return harness("../app/components/studio.tsx", {
-    "@/lib/music/artists": { artists: [{ id: "tribe", name: "A Tribe Called Quest", genre: "Hip hop" }], popGroupArtistIds: [] },
+    "@/lib/music/artists": { studioArtists: [{ id: "tribe", name: "A Tribe Called Quest", genre: "Hip hop" }], popGroupArtistIds: [] },
     "@/lib/music/prompt": { moods: ["Golden-hour stroll"], scenes: ["Riverside Park"] },
     "@/app/actions/studio": { publishNote: () => response.promise },
   });
@@ -208,7 +208,7 @@ test("note generation stays visibly pending until the server confirms publicatio
 const note = { id: "note-id", title: "An afternoon in the city", caption: "A real saved note.", ownVote: 1, artist_id: "tribe", created_at: "2026-11-18T00:00:00Z", upvotes: 1, downvotes: 0 };
 function wallHarness(response, extra = {}) {
   return harness("../app/components/wall.tsx", {
-    "@/lib/music/artists": { artists: [] },
+    "@/lib/music/artists": { studioArtists: [] },
     "@/lib/music/browser-feed": { getBrowserFeed: () => response.promise },
     "@/app/actions/studio": { submitVote: () => response.promise },
     ...extra,

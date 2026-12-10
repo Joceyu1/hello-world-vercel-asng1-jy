@@ -32,7 +32,7 @@ function harness({ ownVote = null, signedIn = true, pending = false, result = { 
     "next/link": { default: "a" },
     "@/app/components/arrow-icon": { default: "span" },
     "@/app/components/feedback": { Spinner: "span", NoteSkeletons: "div" },
-    "@/lib/music/artists": { artists: [] },
+    "@/lib/music/artists": { studioArtists: [] },
     "@/lib/music/browser-feed": { getBrowserFeed() { throw new Error("Not used by a card"); } },
     "@/app/actions/studio": { async submitVote(id, value) { calls.push({ id, value }); return result; } },
   };

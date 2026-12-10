@@ -1,4 +1,4 @@
-import { artists } from "./artists";
+import { studioArtists } from "./artists";
 export const moods = [
   "Golden-hour stroll",
   "Dorm-room reset",
@@ -22,7 +22,7 @@ export type MixtapeNote = { title: string; caption: string };
 export function validateInput(input: GenerationInput) {
   if (!input || typeof input !== "object")
     throw new Error("Choose an artist, mood, and city scene.");
-  const artist = artists.find((a) => a.id === input.artistId);
+  const artist = studioArtists.find((a) => a.id === input.artistId);
   if (
     !artist ||
     !moods.some((m) => m === input.mood) ||

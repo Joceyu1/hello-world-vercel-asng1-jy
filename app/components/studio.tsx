@@ -3,7 +3,7 @@ import ArrowIcon from "@/app/components/arrow-icon";
 import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { artists, popGroupArtistIds } from "@/lib/music/artists";
+import { studioArtists, popGroupArtistIds } from "@/lib/music/artists";
 import { moods, scenes, type MixtapeNote } from "@/lib/music/prompt";
 import { publishNote } from "@/app/actions/studio";
 import { NoteSkeletons, Spinner } from "@/app/components/feedback";
@@ -76,7 +76,7 @@ export default function Studio({ signedIn, popGroupsReady }: { signedIn: boolean
             value={artistId}
             onChange={(e) => setArtistId(e.target.value)}
           >
-            {artists.map((a) => (
+            {studioArtists.map((a) => (
               <option key={a.id} value={a.id} disabled={!popGroupsReady && popGroupArtistIds.includes(a.id)}>
                 {a.name} · {a.genre}
                 {!popGroupsReady && popGroupArtistIds.includes(a.id) ? " · Coming soon to the studio" : ""}
