@@ -1,0 +1,303 @@
+import type { ArtistMatch } from "./artist-matches";
+import type { MatchArtist } from "./match-genres";
+
+export const globalMatchArtists: MatchArtist[] = [
+  { id: "madonna", name: "Madonna", genre: "House & dance-pop" },
+  { id: "artful-dodger", name: "Artful Dodger", genre: "UK garage" },
+  { id: "ltj-bukem", name: "LTJ Bukem", genre: "Atmospheric jungle" },
+  { id: "speed", name: "SPEED", genre: "J-pop & dance-pop" },
+  {
+    id: "namie-amuro",
+    name: "Namie Amuro",
+    genre: "J-pop & dance-pop",
+    trackPlatform: "youtube",
+  },
+  { id: "hikaru-utada", name: "Hikaru Utada", genre: "J-pop & R&B" },
+  { id: "selena", name: "Selena", genre: "Tejano & Latin pop" },
+  { id: "fey", name: "Fey", genre: "Latin dance-pop" },
+  { id: "shakira", name: "Shakira", genre: "Latin pop-rock" },
+  {
+    id: "julieta-venegas",
+    name: "Julieta Venegas",
+    genre: "Latin alternative",
+  },
+  {
+    id: "ivy-queen",
+    name: "Ivy Queen",
+    genre: "Puerto Rican underground & early reggaetón",
+  },
+  { id: "femi-kuti", name: "Femi Kuti", genre: "Afrobeat" },
+  { id: "angelique-kidjo", name: "Angélique Kidjo", genre: "Afropop" },
+];
+
+export const globalArtistMatches = [
+  {
+    id: "taylor-swift-steps",
+    modernArtist: "Taylor Swift",
+    genre: "pop-dance-pop",
+    taste: "Heartbreak dance-pop",
+    artistId: "steps",
+    song: "Tragedy",
+    year: 1998,
+    reason:
+      "If you replay “Cruel Summer” for the jump from tense verses to a shout-along chorus, try the way Steps turns heartbreak into a synth-backed dance-floor hook.",
+  },
+  {
+    id: "mabel-all-saints",
+    modernArtist: "Mabel",
+    genre: "pop-dance-pop",
+    taste: "Bass-led UK pop",
+    artistId: "all-saints",
+    song: "I Know Where It's At",
+    year: 1997,
+    reason:
+      "If the springy bass and rhythmic vocal phrasing in “Don't Call Me Up” draw you in, listen for how All Saints uses the groove to pull its singers into a shared hook.",
+  },
+  {
+    id: "ariana-grande-madonna",
+    modernArtist: "Ariana Grande",
+    genre: "house-garage",
+    taste: "Vocal house-pop",
+    artistId: "madonna",
+    song: "Vogue",
+    year: 1990,
+    reason:
+      "The house-piano accents, steady kick, and spoken interlude in “yes, and?” connect back to the way Madonna sets a cool lead vocal against a dance-floor pulse.",
+  },
+  {
+    id: "dua-lipa-la-bouche",
+    modernArtist: "Dua Lipa",
+    genre: "pop-dance-pop",
+    taste: "Big club-pop choruses",
+    artistId: "la-bouche",
+    song: "Be My Lover",
+    year: 1995,
+    reason:
+      "If you like how “Hallucinate” keeps its club beat driving under a big sung chorus, try the combination of bright synths and a full-throated hook in “Be My Lover.”",
+  },
+  {
+    id: "confidence-man-snap",
+    modernArtist: "Confidence Man",
+    genre: "electropop",
+    taste: "Bright Eurodance hooks",
+    artistId: "snap",
+    song: "Rhythm Is a Dancer",
+    year: 1992,
+    reason:
+      "The rising synths and steady club kick in “Holiday” offer a way into Snap!’s Eurodance rush, with a repeating lead melody that carries straight into the chorus.",
+  },
+  {
+    id: "hannah-laing-culture-beat",
+    modernArtist: "Hannah Laing",
+    genre: "techno-trance",
+    taste: "High-energy vocal club tracks",
+    artistId: "culture-beat",
+    song: "Mr. Vain",
+    year: 1993,
+    reason:
+      "If the insistent kick and sung refrain keep you coming back to “Good Love” with RoRo, try the way Culture Beat builds its chorus over a repeating synth figure.",
+  },
+  {
+    id: "salute-artful-dodger",
+    modernArtist: "salute",
+    genre: "house-garage",
+    taste: "Swinging UK club beats",
+    artistId: "artful-dodger",
+    song: "Re-Rewind (The Crowd Say Bo Selecta)",
+    year: 1999,
+    reason:
+      "If the clipped vocal phrases and bouncing groove in “saving flowers” draw you in, listen to how Artful Dodger leaves gaps in the beat for Craig David’s vocal to land.",
+  },
+  {
+    id: "sully-ltj-bukem",
+    modernArtist: "Sully",
+    genre: "jungle-dnb",
+    taste: "Atmospheric jungle breaks",
+    artistId: "ltj-bukem",
+    song: "Music",
+    year: 1993,
+    reason:
+      "If the fast breaks and airy synth layers in “Swandive” keep you listening, try how LTJ Bukem lets that same contrast between rhythm and atmosphere unfold more gradually.",
+  },
+  {
+    id: "tws-hot",
+    modernArtist: "TWS",
+    genre: "k-pop",
+    taste: "Bright boy-group pop",
+    artistId: "hot",
+    song: "CANDY",
+    year: 1996,
+    reason:
+      "If the bright keyboards and eager vocal handoffs in “plot twist” make it stick, try the playful group chant H.O.T. builds over a skipping dance beat.",
+  },
+  {
+    id: "red-velvet-ses",
+    modernArtist: "Red Velvet",
+    genre: "k-pop",
+    taste: "R&B-led girl-group pop",
+    artistId: "ses",
+    song: "Twilight Zone",
+    year: 1999,
+    reason:
+      "If you play “Automatic” for the close harmonies and unhurried vocal phrasing, hear S.E.S. work a similarly patient R&B groove through layered group vocals.",
+  },
+  {
+    id: "fromis-9-up",
+    modernArtist: "fromis_9",
+    aliases: ["fromis 9", "프로미스나인"],
+    genre: "k-pop",
+    taste: "Summer sing-alongs",
+    artistId: "up",
+    song: "바다",
+    year: 1997,
+    reason:
+      "If you like the buoyant groove and sunny chorus in “Stay This Way,” listen for the way UP gives its summer anthem an easy bounce and a hook everyone can sing.",
+  },
+  {
+    id: "boynextdoor-deux",
+    modernArtist: "BOYNEXTDOOR",
+    aliases: ["Boy Next Door", "보이넥스트도어"],
+    genre: "k-pop",
+    taste: "Funk and rap handoffs",
+    artistId: "deux",
+    song: "나를 돌아봐",
+    year: 1993,
+    reason:
+      "If the cheeky vocal handoffs and bounce in “One and Only” are what you replay, hear DEUX trade quick rap lines over a funk-inflected new jack swing beat.",
+  },
+  {
+    id: "f5ve-dave-rodgers",
+    modernArtist: "f5ve",
+    genre: "electropop",
+    taste: "Para Para and racing synths",
+    artistId: "dave-rodgers",
+    song: "Deja Vu",
+    year: 1999,
+    reason:
+      "If the Para Para energy and rushing synths in “Underground” grab you, the fast four-on-the-floor beat and racing leads in “Deja Vu” trace that sound back to classic Eurobeat.",
+  },
+  {
+    id: "me-i-speed",
+    modernArtist: "ME:I",
+    aliases: ["MEI", "ミーアイ"],
+    genre: "j-pop",
+    taste: "Choreographed group pop",
+    artistId: "speed",
+    song: "Body & Soul",
+    year: 1996,
+    reason:
+      "If you like how “Click” trades short vocal lines before opening into a full-group hook, SPEED brings that same sense of motion to a crisp dance-pop beat.",
+  },
+  {
+    id: "hana-namie-amuro",
+    modernArtist: "HANA",
+    genre: "j-pop",
+    taste: "Rhythmic Japanese vocal pop",
+    artistId: "namie-amuro",
+    song: "Don't wanna cry",
+    year: 1996,
+    reason:
+      "If the syncopated phrasing and layered voices in “Blue Jeans” pull you in, hear Namie Amuro move from rhythm-led verses into a chorus backed by big harmonies.",
+  },
+  {
+    id: "fujii-kaze-hikaru-utada",
+    modernArtist: "Fujii Kaze",
+    aliases: ["Kaze Fujii", "藤井風"],
+    genre: "j-pop",
+    taste: "Soulful Japanese pop",
+    artistId: "hikaru-utada",
+    song: "Automatic",
+    year: 1998,
+    reason:
+      "If you like the easy vocal phrasing in “Shinunoga E-Wa,” listen to how Hikaru Utada bends melody around the beat and layers a close harmony into the refrain.",
+  },
+  {
+    id: "kali-uchis-selena",
+    modernArtist: "Kali Uchis",
+    genre: "latin-pop",
+    taste: "Soft-focus Latin crossover",
+    artistId: "selena",
+    song: "I Could Fall in Love",
+    year: 1995,
+    reason:
+      "If “telepatía” draws you in with its close vocal and soft sway, try the way Selena lets an intimate lead float over a gently rocking pop arrangement.",
+  },
+  {
+    id: "danna-fey",
+    modernArtist: "Danna",
+    aliases: ["DANNA", "Danna Paola"],
+    genre: "latin-pop",
+    taste: "Spanish-language club pop",
+    artistId: "fey",
+    song: "Azúcar Amargo",
+    year: 1996,
+    reason:
+      "If the pulsing synths and recurring Spanish-language hook in “XT4S1S” make you turn it up, try Fey’s bright club production and bittersweet melodic refrain.",
+  },
+  {
+    id: "mon-laferte-shakira",
+    modernArtist: "Mon Laferte",
+    genre: "latin-pop",
+    taste: "Guitar-led Latin ballads",
+    artistId: "shakira",
+    song: "Antología",
+    year: 1995,
+    reason:
+      "If you like the way “Mi Buen Amor” grows from close singing into a fuller delivery, try the vocal build Shakira gives a guitar-led arrangement on “Antología.”",
+  },
+  {
+    id: "bratty-julieta-venegas",
+    modernArtist: "BRATTY",
+    genre: "latin-pop",
+    taste: "Mexican alternative pop",
+    artistId: "julieta-venegas",
+    song: "De Mis Pasos",
+    year: 1997,
+    reason:
+      "If you hear “tdbn” for the direct singing against a guitar-led arrangement, try how Julieta Venegas uses a similar conversational lead to anchor a more tightly wound alternative-pop groove.",
+  },
+  {
+    id: "villano-antillano-ivy-queen",
+    modernArtist: "Villano Antillano",
+    genre: "reggaeton",
+    taste: "Puerto Rican urbano with sharp verses",
+    artistId: "ivy-queen",
+    song: "Como Mujer",
+    year: 1997,
+    reason:
+      "If the forceful, rhythm-first delivery on “BZRP Music Sessions #51” is what you replay, listen for the clipped phrasing Ivy Queen brings to an early Puerto Rican underground beat.",
+  },
+  {
+    id: "young-miko-ivy-queen",
+    modernArtist: "Young Miko",
+    genre: "reggaeton",
+    taste: "Playful Spanish-language flow",
+    artistId: "ivy-queen",
+    song: "Pongan Atención",
+    year: 1997,
+    reason:
+      "If the playful line endings in “Lisa” catch your ear, try the way Ivy Queen sets each phrase against the beat and leaves space for her delivery to drive the track.",
+  },
+  {
+    id: "burna-boy-femi-kuti",
+    modernArtist: "Burna Boy",
+    genre: "afrobeats",
+    taste: "Horn-led Afrofusion",
+    artistId: "femi-kuti",
+    song: "Beng Beng Beng",
+    year: 1998,
+    reason:
+      "If the interlocking percussion and repeated vocal phrases in “Anybody” get you moving, hear Femi Kuti stretch that kind of groove out with a live band and answering horns.",
+  },
+  {
+    id: "amaarae-angelique-kidjo",
+    modernArtist: "Amaarae",
+    genre: "afrobeats",
+    taste: "Afropop and percussive hooks",
+    artistId: "angelique-kidjo",
+    song: "Agolo",
+    year: 1994,
+    reason:
+      "If you like how the percussion keeps “Co-Star” moving under a repeated hook, try Angélique Kidjo’s more communal version of that push and pull between voice and rhythm.",
+  },
+] satisfies ArtistMatch[];

@@ -1,6 +1,9 @@
 import { trackLinks, type Artist } from "@/lib/music/artists";
 
-export default function TrackLinks({ artist, song }: { artist: Artist; song: string }) {
+export default function TrackLinks({ artist, song }: {
+  artist: Pick<Artist, "name" | "trackPlatform">;
+  song: string;
+}) {
   return (
     <div className="track-platform-links" aria-label={`Find ${song} on a music service`}>
       {trackLinks(artist, song).map(({ platform, href }) => (

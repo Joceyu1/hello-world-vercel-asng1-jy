@@ -1,8 +1,24 @@
-export const artistMatches = [
+import type { ModernGenre } from "./match-genres";
+import { globalArtistMatches } from "./global-artist-matches";
+import { indieArtistMatches } from "./indie-artist-matches";
+
+export type ArtistMatch = {
+  id: string;
+  modernArtist: string;
+  aliases?: readonly string[];
+  genre: ModernGenre;
+  taste: string;
+  artistId: string;
+  song: string;
+  year: number;
+  reason: string;
+};
+
+export const artistMatches: readonly ArtistMatch[] = [
   {
     id: "sza",
     modernArtist: "SZA",
-    genre: "R&B",
+    genre: "alt-rnb",
     taste: "Introspective R&B",
     artistId: "mary-j-blige",
     song: "Be Happy",
@@ -12,7 +28,7 @@ export const artistMatches = [
   {
     id: "tyler-the-creator",
     modernArtist: "Tyler, the Creator",
-    genre: "Hip hop",
+    genre: "hip-hop",
     taste: "Jazz-inflected hip hop",
     artistId: "tribe",
     song: "Check the Rhime",
@@ -22,7 +38,7 @@ export const artistMatches = [
   {
     id: "tate-mcrae",
     modernArtist: "Tate McRae",
-    genre: "Pop",
+    genre: "pop-dance-pop",
     taste: "Choreography-ready pop",
     artistId: "janet",
     song: "If",
@@ -32,7 +48,7 @@ export const artistMatches = [
   {
     id: "pinkpantheress",
     modernArtist: "PinkPantheress",
-    genre: "Dance / electronic",
+    genre: "house-garage",
     taste: "Dreamy club beats",
     artistId: "orbital",
     song: "Halcyon and On and On",
@@ -42,7 +58,7 @@ export const artistMatches = [
   {
     id: "charli-xcx",
     modernArtist: "Charli xcx",
-    genre: "Dance / electronic",
+    genre: "electropop",
     taste: "High-energy club music",
     artistId: "2-unlimited",
     song: "No Limit",
@@ -52,7 +68,7 @@ export const artistMatches = [
   {
     id: "newjeans-ses",
     modernArtist: "NewJeans",
-    genre: "Pop",
+    genre: "k-pop",
     taste: "R&B-led group pop",
     artistId: "ses",
     song: "('Cause) I'm Your Girl",
@@ -62,7 +78,7 @@ export const artistMatches = [
   {
     id: "newjeans",
     modernArtist: "NewJeans",
-    genre: "Pop",
+    genre: "k-pop",
     taste: "Smooth group vocals",
     artistId: "tlc",
     song: "Creep",
@@ -72,7 +88,7 @@ export const artistMatches = [
   {
     id: "jid",
     modernArtist: "JID",
-    genre: "Hip hop",
+    genre: "hip-hop",
     taste: "Rap storytelling",
     artistId: "nas",
     song: "N.Y. State of Mind",
@@ -82,7 +98,7 @@ export const artistMatches = [
   {
     id: "chappell-roan",
     modernArtist: "Chappell Roan",
-    genre: "Pop",
+    genre: "pop-dance-pop",
     taste: "Theatrical sing-alongs",
     artistId: "spice-girls",
     song: "Spice Up Your Life",
@@ -92,7 +108,7 @@ export const artistMatches = [
   {
     id: "flo",
     modernArtist: "FLO",
-    genre: "R&B",
+    genre: "rnb-soul",
     taste: "Tight R&B harmonies",
     artistId: "destinys-child",
     song: "Bills, Bills, Bills",
@@ -102,7 +118,7 @@ export const artistMatches = [
   {
     id: "sabrina-carpenter",
     modernArtist: "Sabrina Carpenter",
-    genre: "Pop",
+    genre: "pop-dance-pop",
     taste: "Groove-driven pop",
     artistId: "ace-of-base",
     song: "The Sign",
@@ -112,7 +128,7 @@ export const artistMatches = [
   {
     id: "little-simz",
     modernArtist: "Little Simz",
-    genre: "Hip hop",
+    genre: "hip-hop",
     taste: "Reflective rap",
     artistId: "de-la",
     song: "Breakadawn",
@@ -122,7 +138,7 @@ export const artistMatches = [
   {
     id: "nia-archives",
     modernArtist: "Nia Archives",
-    genre: "Dance / electronic",
+    genre: "jungle-dnb",
     taste: "Jungle and breakbeats",
     artistId: "prodigy",
     song: "Out of Space",
@@ -132,7 +148,7 @@ export const artistMatches = [
   {
     id: "rina-sawayama",
     modernArtist: "Rina Sawayama",
-    genre: "Rock / alternative",
+    genre: "electropop",
     taste: "Rock and R&B crossover",
     artistId: "en-vogue",
     song: "Free Your Mind",
@@ -142,7 +158,7 @@ export const artistMatches = [
   {
     id: "illit-fin-kl",
     modernArtist: "ILLIT",
-    genre: "Pop",
+    genre: "k-pop",
     taste: "Bright idol pop",
     artistId: "fin-kl",
     song: "To My Boyfriend",
@@ -152,7 +168,7 @@ export const artistMatches = [
   {
     id: "illit",
     modernArtist: "ILLIT",
-    genre: "Pop",
+    genre: "k-pop",
     taste: "Bright idol pop",
     artistId: "a-teens",
     song: "Mamma Mia",
@@ -162,7 +178,7 @@ export const artistMatches = [
   {
     id: "ravyn-lenae",
     modernArtist: "Ravyn Lenae",
-    genre: "R&B",
+    genre: "alt-rnb",
     taste: "Dreamy R&B",
     artistId: "swv",
     song: "Use Your Heart",
@@ -172,7 +188,7 @@ export const artistMatches = [
   {
     id: "peggy-gou",
     modernArtist: "Peggy Gou",
-    genre: "Dance / electronic",
+    genre: "techno-trance",
     taste: "Melodic club tracks",
     artistId: "alice-deejay",
     song: "Better Off Alone",
@@ -182,7 +198,7 @@ export const artistMatches = [
   {
     id: "katseye",
     modernArtist: "KATSEYE",
-    genre: "Pop",
+    genre: "pop-dance-pop",
     taste: "Big dance-pop choruses",
     artistId: "steps",
     song: "One for Sorrow",
@@ -192,7 +208,7 @@ export const artistMatches = [
   {
     id: "denzel-curry",
     modernArtist: "Denzel Curry",
-    genre: "Hip hop",
+    genre: "hip-hop",
     taste: "Hard-hitting rap",
     artistId: "wu-tang",
     song: "Bring da Ruckus",
@@ -202,7 +218,7 @@ export const artistMatches = [
   {
     id: "kim-petras",
     modernArtist: "Kim Petras",
-    genre: "Dance / electronic",
+    genre: "electropop",
     taste: "Campy party pop",
     artistId: "vengaboys",
     song: "We Like to Party! (The Vengabus)",
@@ -212,7 +228,7 @@ export const artistMatches = [
   {
     id: "stray-kids",
     modernArtist: "Stray Kids",
-    genre: "Pop",
+    genre: "k-pop",
     taste: "Rap-rock group pop",
     artistId: "five",
     song: "Everybody Get Up",
@@ -222,7 +238,7 @@ export const artistMatches = [
   {
     id: "charlotte-de-witte",
     modernArtist: "Charlotte de Witte",
-    genre: "Dance / electronic",
+    genre: "techno-trance",
     taste: "Hypnotic techno",
     artistId: "jeff-mills",
     song: "Changes of Life",
@@ -232,7 +248,7 @@ export const artistMatches = [
   {
     id: "kero-kero-bonito",
     modernArtist: "Kero Kero Bonito",
-    genre: "Pop",
+    genre: "electropop",
     taste: "Bubblegum electropop",
     artistId: "aqua",
     song: "Barbie Girl",
@@ -242,7 +258,7 @@ export const artistMatches = [
   {
     id: "turnstile",
     modernArtist: "Turnstile",
-    genre: "Rock / alternative",
+    genre: "punk-rock",
     taste: "Punk intensity",
     artistId: "prodigy",
     song: "Firestarter",
@@ -252,7 +268,7 @@ export const artistMatches = [
   {
     id: "seventeen",
     modernArtist: "SEVENTEEN",
-    genre: "Pop",
+    genre: "k-pop",
     taste: "Uptempo boy-band pop",
     artistId: "a1",
     song: "Be the First to Believe",
@@ -262,7 +278,7 @@ export const artistMatches = [
   {
     id: "giveon",
     modernArtist: "Giveon",
-    genre: "R&B",
+    genre: "rnb-soul",
     taste: "Sweeping ballads",
     artistId: "all-4-one",
     song: "I Swear",
@@ -272,7 +288,7 @@ export const artistMatches = [
   {
     id: "brent-faiyaz",
     modernArtist: "Brent Faiyaz",
-    genre: "R&B",
+    genre: "alt-rnb",
     taste: "Late-night slow jams",
     artistId: "jodeci",
     song: "Freek'n You",
@@ -282,7 +298,7 @@ export const artistMatches = [
   {
     id: "chloe-x-halle",
     modernArtist: "Chloe x Halle",
-    genre: "R&B",
+    genre: "rnb-soul",
     taste: "Duet harmonies",
     artistId: "k-ci-and-jojo",
     song: "All My Life",
@@ -292,7 +308,7 @@ export const artistMatches = [
   {
     id: "enhypen-shinhwa",
     modernArtist: "ENHYPEN",
-    genre: "Pop",
+    genre: "k-pop",
     taste: "Dramatic idol pop",
     artistId: "shinhwa",
     song: "T.O.P. (Twinkling Of Paradise)",
@@ -302,7 +318,7 @@ export const artistMatches = [
   {
     id: "kiss-of-life-solid",
     modernArtist: "KISS OF LIFE",
-    genre: "R&B",
+    genre: "k-pop",
     taste: "Vocal slow jams",
     artistId: "solid",
     song: "Holding the End of the Night (R&B Ballad)",
@@ -312,7 +328,7 @@ export const artistMatches = [
   {
     id: "young-posse-seo-taiji-and-boys",
     modernArtist: "YOUNG POSSE",
-    genre: "Hip hop",
+    genre: "hip-hop",
     taste: "Bass-heavy rap",
     artistId: "seo-taiji-and-boys",
     song: "Come Back Home",
@@ -322,7 +338,7 @@ export const artistMatches = [
   {
     id: "stray-kids-hot",
     modernArtist: "Stray Kids",
-    genre: "Hip hop",
+    genre: "k-pop",
     taste: "Heavy beats and group chants",
     artistId: "hot",
     song: "Descent of Warriors",
@@ -332,7 +348,7 @@ export const artistMatches = [
   {
     id: "itzy-baby-vox",
     modernArtist: "ITZY",
-    genre: "Dance / electronic",
+    genre: "k-pop",
     taste: "Rap-driven dance-pop",
     artistId: "baby-vox",
     song: "Get Up",
@@ -342,7 +358,7 @@ export const artistMatches = [
   {
     id: "aespa-nrg",
     modernArtist: "aespa",
-    genre: "Dance / electronic",
+    genre: "k-pop",
     taste: "Club beats and synth hooks",
     artistId: "nrg",
     song: "할 수 있어",
@@ -352,7 +368,7 @@ export const artistMatches = [
   {
     id: "le-sserafim-clon",
     modernArtist: "LE SSERAFIM",
-    genre: "Dance / electronic",
+    genre: "k-pop",
     taste: "Chant-led club pop",
     artistId: "clon",
     song: "Kung Ddari Sha Bah Rah",
@@ -362,7 +378,7 @@ export const artistMatches = [
   {
     id: "xdinary-heroes-y2k",
     modernArtist: "Xdinary Heroes",
-    genre: "Rock / alternative",
+    genre: "punk-rock",
     taste: "Melodic band rock",
     artistId: "y2k",
     song: "헤어진 후에",
@@ -372,7 +388,7 @@ export const artistMatches = [
   {
     id: "csr-fin-kl",
     modernArtist: "CSR",
-    genre: "Pop",
+    genre: "k-pop",
     taste: "Bright group harmonies",
     artistId: "fin-kl",
     song: "Eternal Love",
@@ -382,7 +398,7 @@ export const artistMatches = [
   {
     id: "rescene-ttma",
     modernArtist: "RESCENE",
-    genre: "Pop",
+    genre: "k-pop",
     taste: "Airy synth-pop",
     artistId: "ttma",
     song: "My Baby",
@@ -392,7 +408,7 @@ export const artistMatches = [
   {
     id: "cowgirl-clue-toy-box",
     modernArtist: "Cowgirl Clue",
-    genre: "Pop",
+    genre: "electropop",
     taste: "Bubblegum club pop",
     artistId: "toy-box",
     song: "Best Friend",
@@ -402,7 +418,7 @@ export const artistMatches = [
   {
     id: "frost-children-eiffel-65",
     modernArtist: "Frost Children",
-    genre: "Pop",
+    genre: "electropop",
     taste: "Club-driven electropop",
     artistId: "eiffel-65",
     song: "Move Your Body",
@@ -412,7 +428,7 @@ export const artistMatches = [
   {
     id: "raveena-xscape",
     modernArtist: "Raveena",
-    genre: "R&B",
+    genre: "alt-rnb",
     taste: "Soft soul harmonies",
     artistId: "xscape",
     song: "Softest Place on Earth",
@@ -422,7 +438,7 @@ export const artistMatches = [
   {
     id: "kelela-swv",
     modernArtist: "Kelela",
-    genre: "R&B",
+    genre: "alt-rnb",
     taste: "Spacious slow jams",
     artistId: "swv",
     song: "Rain",
@@ -432,7 +448,7 @@ export const artistMatches = [
   {
     id: "lady-donli-tlc",
     modernArtist: "Lady Donli",
-    genre: "R&B",
+    genre: "alt-rnb",
     taste: "Rhythmic, hook-led R&B",
     artistId: "tlc",
     song: "What About Your Friends",
@@ -442,7 +458,7 @@ export const artistMatches = [
   {
     id: "junny-god",
     modernArtist: "JUNNY",
-    genre: "R&B",
+    genre: "rnb-soul",
     taste: "Warm vocal handoffs",
     artistId: "god",
     song: "사랑해 그리고 기억해",
@@ -452,7 +468,7 @@ export const artistMatches = [
   {
     id: "sampa-the-great-de-la",
     modernArtist: "Sampa the Great",
-    genre: "Hip hop",
+    genre: "hip-hop",
     taste: "Jazz samples and sharp verses",
     artistId: "de-la",
     song: "Stakes Is High",
@@ -462,7 +478,7 @@ export const artistMatches = [
   {
     id: "mckinley-dixon-tribe",
     modernArtist: "McKinley Dixon",
-    genre: "Hip hop",
+    genre: "hip-hop",
     taste: "Rap with jazz horns",
     artistId: "tribe",
     song: "Jazz (We've Got)",
@@ -472,7 +488,7 @@ export const artistMatches = [
   {
     id: "82major-drunken-tiger",
     modernArtist: "82MAJOR",
-    genre: "Hip hop",
+    genre: "hip-hop",
     taste: "Group rap and spare beats",
     artistId: "drunken-tiger",
     song: "너희가 힙합을 아느냐?",
@@ -482,7 +498,7 @@ export const artistMatches = [
   {
     id: "ichillin-bb",
     modernArtist: "ICHILLIN'",
-    genre: "Dance / electronic",
+    genre: "k-pop",
     taste: "Synth bass and light vocals",
     artistId: "bb",
     song: "하늘땅 별땅",
@@ -492,7 +508,7 @@ export const artistMatches = [
   {
     id: "tdj-alice-deejay",
     modernArtist: "TDJ",
-    genre: "Dance / electronic",
+    genre: "techno-trance",
     taste: "Melodic vocal trance",
     artistId: "alice-deejay",
     song: "Back in My Life",
@@ -502,7 +518,7 @@ export const artistMatches = [
   {
     id: "yune-pinku-orbital",
     modernArtist: "yunè pinku",
-    genre: "Dance / electronic",
+    genre: "house-garage",
     taste: "Atmospheric club music",
     artistId: "orbital",
     song: "Belfast",
@@ -512,7 +528,7 @@ export const artistMatches = [
   {
     id: "octo-octa-inner-city",
     modernArtist: "Octo Octa",
-    genre: "Dance / electronic",
+    genre: "house-garage",
     taste: "Uplifting house",
     artistId: "inner-city",
     song: "Pennies from Heaven",
@@ -522,11 +538,13 @@ export const artistMatches = [
   {
     id: "rolling-quartz-seo-taiji-and-boys",
     modernArtist: "Rolling Quartz",
-    genre: "Rock / alternative",
+    genre: "punk-rock",
     taste: "Heavy Korean guitar rock",
     artistId: "seo-taiji-and-boys",
     song: "Classroom Idea",
     year: 1994,
     reason: "If you come back to “Blaze” for the distorted riff and forceful drums, listen for how Seo Taiji and Boys drive “Classroom Idea” with the same guitar-and-drum intensity.",
   },
-] as const;
+  ...indieArtistMatches,
+  ...globalArtistMatches,
+];

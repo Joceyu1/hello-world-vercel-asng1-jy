@@ -916,14 +916,16 @@ export function spotifySearch(artist: string, song: string) {
   return `https://open.spotify.com/search/${encodeURIComponent(`${artist} ${song}`)}`;
 }
 
-export function trackSearch(artist: Artist, song: string) {
+type TrackArtist = Pick<Artist, "name" | "trackPlatform">;
+
+export function trackSearch(artist: TrackArtist, song: string) {
   if (artist.trackPlatform === "youtube") {
     return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${artist.name} ${song}`)}`;
   }
   return spotifySearch(artist.name, song);
 }
 
-export function trackPlatformLabel(artist: Artist) {
+export function trackPlatformLabel(artist: TrackArtist) {
   return artist.trackPlatform === "youtube" ? "YouTube" : "Spotify";
 }
 
@@ -952,7 +954,7 @@ export function artistLinks(artist: Artist): TrackLink[] {
 
 // Public search/discovery destinations, not verified catalog matches or a
 // promise of free playback. Last.fm can provide track information and links.
-export function trackLinks(artist: Artist, song: string): TrackLink[] {
+export function trackLinks(artist: TrackArtist, song: string): TrackLink[] {
   const query = encodeURIComponent(`${artist.name} ${song}`);
   return [
     { platform: trackPlatformLabel(artist), href: trackSearch(artist, song) },

@@ -27,6 +27,9 @@ const { catalogArtists: artists, catalogFilters, firstGenKpopFilter, matchesCata
 const { firstGenKpopArtists } = require(join(out, "first-gen-kpop.js"));
 const { artistPhotos } = require(join(out, "artist-photos.js"));
 const { artistMatches } = require(join(out, "artist-matches.js"));
+const { indieMatchArtists } = require(join(out, "indie-artist-matches.js"));
+const { globalMatchArtists } = require(join(out, "global-artist-matches.js"));
+const { genreBridges, findGenreBridges } = require(join(out, "match-genres.js"));
 const { buildPrompt, parseNote, validateInput } = require(
   join(out, "prompt.js"),
 );
@@ -138,25 +141,34 @@ test("public catalog additions have their own credited Spotify release artwork",
     usedImages.add(photo.src);
   }
 });
-test("genre-based matches use real catalog tracks from the 1990s", () => {
+test("each modern genre has curated options and a 1990s starter track", () => {
+  const targets = [...artists, ...indieMatchArtists, ...globalMatchArtists];
+  assert.equal(new Set(targets.map(({ id }) => id)).size, targets.length);
   assert.equal(new Set(artistMatches.map(({ id }) => id)).size, artistMatches.length);
-  assert.deepEqual([...new Set(artistMatches.map(({ genre }) => genre))].sort(), [
-    "Dance / electronic", "Hip hop", "Pop", "R&B", "Rock / alternative",
-  ]);
-  for (const match of artistMatches) {
-    const artist = artists.find(({ id }) => id === match.artistId);
-    assert.ok(artist?.songs.includes(match.song), match.id);
+  assert.deepEqual([...new Set(artistMatches.map(({ genre }) => genre))].sort(),
+    genreBridges.map(({ id }) => id).sort());
+  for (const match of [...artistMatches, ...genreBridges]) {
+    const artist = targets.find(({ id }) => id === match.artistId);
+    assert.ok(artist, match.id);
+    if (artist.songs) assert.ok(artist.songs.includes(match.song), match.id);
     assert.ok(Number.isInteger(match.year) && match.year >= 1990 && match.year <= 1999, match.id);
   }
 });
+test("precise metadata outranks broad tags and selects a matching subgenre", () => {
+  assert.equal(findGenreBridges(["Electronic", "UK Garage"])[0].artistId, "artful-dodger");
+  assert.equal(findGenreBridges(["Rock", "Shoegaze"])[0].artistId, "my-bloody-valentine");
+  assert.equal(findGenreBridges(["Pop", "Reggaetón"])[0].artistId, "ivy-queen");
+  assert.equal(findGenreBridges(["Alternative Metal"])[0].artistId, "deftones");
+  assert.deepEqual(findGenreBridges(["Audiobook"]), []);
+});
 test("first-gen K-pop matches span the matcher genres and lead with S.E.S. for NewJeans", () => {
-  const newJeansMatches = artistMatches.filter(({ genre, modernArtist }) => genre === "Pop" && modernArtist === "NewJeans");
+  const newJeansMatches = artistMatches.filter(({ genre, modernArtist }) => genre === "k-pop" && modernArtist === "NewJeans");
   assert.deepEqual(newJeansMatches.map(({ artistId }) => artistId), ["ses", "tlc"]);
 
   const firstGenIds = new Set(firstGenKpopArtists.map(({ id }) => id));
   const firstGenMatches = artistMatches.filter(({ artistId }) => firstGenIds.has(artistId));
   assert.deepEqual([...new Set(firstGenMatches.map(({ genre }) => genre))].sort(), [
-    "Dance / electronic", "Hip hop", "Pop", "R&B", "Rock / alternative",
+    "hip-hop", "k-pop", "punk-rock", "rnb-soul",
   ]);
 });
 test("first-gen K-pop collection members also appear under their own genre", () => {
